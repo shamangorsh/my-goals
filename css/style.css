@@ -307,10 +307,12 @@ div.tile .tile-name { margin-top: auto; padding-top: 10px; }
 .video-main small { color: var(--ink-soft); font-size: 12.5px; }
 .video-main b { display: block; margin-top: 2px; font-size: 16.5px; line-height: 1.3; letter-spacing: -.015em; overflow-wrap: anywhere; }
 .note { display: -webkit-box; margin-top: 4px; overflow: hidden; color: var(--ink-soft); font-size: 13.5px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow-wrap: anywhere; }
-.video-end { display: flex; align-items: center; gap: 10px; min-height: 38px; margin-top: 12px; }
+.video-end { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 10px; min-height: 38px; margin-top: 12px; }
 .steps { display: flex; gap: 3px; }
 .steps i { width: 14px; height: 6px; border-radius: 9px; background: var(--fill); }
 .steps .is-on { background: linear-gradient(90deg, var(--lilac), var(--rose)); }
+.round.back { background: var(--fill); box-shadow: none; }
+.round.back .icon { width: 16px; height: 16px; }
 .step-name { margin-right: auto; font-size: 13px; font-weight: 600; }
 
 /* ---------- Studies ---------- */
@@ -387,7 +389,7 @@ body:has(.sheet[open]) { overflow: hidden; }
 /* ---------- New parts: month page, search, small links ---------- */
 .chip.more { display: flex; width: max-content; margin: 10px auto 0; height: 34px; font-size: 13px; font-weight: 600; color: inherit; text-decoration: none; }
 .chip.more .icon { width: 14px; height: 14px; margin-right: -4px; }
-.note-chip { display: flex; margin-top: 10px; width: max-content; max-width: 100%; color: inherit; text-decoration: none; }
+.note-chip { display: flex; flex-wrap: wrap; column-gap: 6px; margin-top: 10px; width: max-content; max-width: 100%; height: auto; min-height: 38px; padding-block: 8px; white-space: normal; color: inherit; text-decoration: none; text-align: left; }
 .note-chip b { text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 4px; }
 .row-links { display: flex; justify-content: space-between; gap: 10px; margin: -4px 6px 8px; }
 .link[aria-pressed=true] { text-decoration-color: var(--rose); }
@@ -419,6 +421,7 @@ body:has(.sheet[open]) { overflow: hidden; }
 .platforms [aria-pressed=true], .look [aria-pressed=true] { background: var(--live); color: var(--deep); }
 .platforms [aria-pressed=true] .icon { opacity: 1; }
 .look { margin-top: 12px; }
+.panel h2.second { margin-top: 22px; }
 .look button { height: 42px; padding: 0 16px; font-size: 14px; color: var(--ink); }
 .pill:disabled { opacity: .5; }
 [hidden] { display: none !important; }

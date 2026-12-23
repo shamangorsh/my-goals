@@ -73,6 +73,7 @@ const card = v => `<li class="video" data-words="${esc(words(v))}" ${matches(v) 
   <div class="video-end">
     <span class="steps" aria-hidden="true">${STATUSES.map((_, i) => `<i class="${i <= v.status ? 'is-on' : ''}"></i>`).join('')}</span>
     <span class="step-name">${STATUSES[v.status]}${v.postedOn ? `, ${shortDate(v.postedOn)}` : ''}</span>
+    ${v.status > 0 ? `<button class="round small back" data-do="back" data-id="${esc(v.id)}" data-key="back-${esc(v.id)}" aria-label="One step back to ${STATUSES[v.status - 1]}: ${esc(v.title)}">${icon('left')}</button>` : ''}
     ${v.status < 4 ? `<button class="next" data-do="next" data-id="${esc(v.id)}" data-key="next-${esc(v.id)}" aria-label="Move to ${STATUSES[v.status + 1]}: ${esc(v.title)}">${STATUSES[v.status + 1]}${icon('right')}</button>` : `<span class="ok">${icon('check')}</span>`}
   </div></li>`;
 
@@ -133,6 +134,11 @@ export const blog = {
     if (action === 'filmed') {
       setStatus(find('videos', id), 2, now().key);
       return save() && 'Filmed! 🎬';
+    }
+    if (action === 'back') {
+      const video = find('videos', id);
+      setStatus(video, video.status - 1, now().key);
+      return save() && `Back to ${STATUSES[video.status]}`;
     }
     if (action === 'next') {
       const video = find('videos', id);

@@ -249,6 +249,8 @@ export const settings = {
       <h2>Look</h2>
       <div class="choices look">${THEMES.map(t => `<button data-do="theme" data-id="${t.id}" data-key="theme-${t.id}" aria-pressed="${state.theme === t.id}">${t.name}</button>`).join('')}</div>
       <p class="muted">"Dark in the evening" turns on at 19:00 and off at 5:00.</p>
+      <h2 class="second">Language</h2>
+      <div class="choices look">${[['en', 'English'], ['ru', 'Русский']].map(([id, name]) => `<button data-do="lang" data-id="${id}" data-key="lang-${id}" aria-pressed="${state.lang === id}" lang="${id}" translate="no">${name}</button>`).join('')}</div>
     </section>
     <section class="block">
       <div class="block-head center"><h2>My habits</h2>${addButton('new-habit', 'Add a habit')}</div>
@@ -276,6 +278,7 @@ export const settings = {
     if (action === 'calendar') exportCalendar();
     if (action === 'undo') return undoImport() && 'Your old data is back';
     if (action === 'theme') { state.theme = id; return save(); }
+    if (action === 'lang') { state.lang = id; return save(); }
     if (action === 'filter') type = id;
     if (action === 'name') editName();
     if (action === 'signup') openAccount(true);

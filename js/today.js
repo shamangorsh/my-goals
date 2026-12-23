@@ -14,7 +14,7 @@ let lastHome = null;
 
 function greeting(hour) {
   const part = hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
-  return state.name ? [`Good ${part},`, esc(state.name)] : ['Good', part];
+  return state.name ? [`Good ${part},`, esc(state.name)] : ['Hello!', `Good ${part}`];
 }
 
 function view() {

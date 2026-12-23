@@ -27,6 +27,7 @@ const VIDEOS = [
 const firstOwner = () => ({
   version: 4,
   name: 'Dilara',
+  lang: 'en',
   savedAt: 0,
   days: {},      // { "2026-12-22": { languages: true, rest: true, ... } }
   videos: VIDEOS.map(([title, pillar], i) => ({ id: 'v' + (i + 1), title, pillar, status: 0, postedOn: null, note: '', hook: '', planDate: null, on: [], top: false })),
@@ -51,7 +52,7 @@ const firstOwner = () => ({
 
 // A new person starts with the habits and the day plan as an example, and empty lists
 const empty = () => ({
-  ...firstOwner(), name: '', videos: [], goals: {}, books: [], courses: [], later: [],
+  ...firstOwner(), name: '', lang: globalThis.navigator?.language?.startsWith('ru') ? 'ru' : 'en', videos: [], goals: {}, books: [], courses: [], later: [],
 });
 
 const isObject = x => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
@@ -100,6 +101,7 @@ export function tidy(saved) {
   return {
     version: 4,
     name: (typeof saved.name === 'string' ? saved.name : start.name).trim().slice(0, 14),
+    lang: ['en', 'ru'].includes(saved.lang) ? saved.lang : start.lang,
     savedAt: whole(saved.savedAt, 1e15), // when this data was last changed: the newest copy wins in sync
     days,
     videos: list('videos', v => {

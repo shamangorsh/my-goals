@@ -10,6 +10,7 @@ import { settings, importBackup } from './settings.js';
 import { progress } from './progress.js';
 import { state } from './store.js';
 import { sync, onNewData } from './sync.js';
+import { startLanguage } from './i18n.js';
 
 const TABS = [
   { id: 'today', label: 'Today', page: today },
@@ -33,6 +34,7 @@ function sky(hour) {
 }
 
 let drawnAt = '';
+const showLanguage = startLanguage(); // Russian or English: Settings → Look
 
 function draw() {
   const focused = document.activeElement?.dataset?.key; // keep the keyboard focus
@@ -47,6 +49,7 @@ function draw() {
   page.innerHTML = tab.page.render();
   bar.innerHTML = TABS.map(x => `
     <a href="#${x.id}" data-key="tab-${x.id}" ${x === tab ? 'aria-current="page"' : ''}>${icon(x.id)}<span>${x.label}</span></a>`).join('');
+  showLanguage();
   if (scrolled) page.querySelector('[data-keep]')?.scrollTo(scrolled, 0);
   if (focused) document.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
