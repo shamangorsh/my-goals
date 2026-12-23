@@ -1,3 +1,4 @@
+import { state } from './store.js'; // Settings → Look → Icons: color mix or close-up petals
 // Thin icons for buttons
 const thin = {
   left: '<path d="M19 12H5M10.500 6.500 5 12l5.500 5.500"/>',
@@ -80,7 +81,9 @@ const badges = {
     cut: pen('M12 20c3 0 3-3.500 6-3.500s3 3.500 6 3.500 3-3.500 6-3.500 3 3.500 6 3.500M12 30.500c3 0 3-3.500 6-3.500s3 3.500 6 3.500 3-3.500 6-3.500 3 3.500 6 3.500', 3.6) },
   reading: { turn: 140, shape: '<rect x="4" y="4" width="40" height="40" rx="11"/>',
     cut: '<path d="M22.300 17.200c-2.700-1.900-5.800-2.700-9.300-2.700v16.300c3.500 0 6.600.8 9.300 2.700ZM25.700 17.200c2.700-1.900 5.800-2.700 9.300-2.700v16.300c-3.500 0-6.600.8-9.300 2.700Z" stroke-width="1.500"/>' },
-  sleep: { turn: 250, shape: '<path d="M21.500 6.500C18.500 17.500 28 31 41 28.500 38.500 37 31.500 42 23.500 42 13.500 42 6 34.200 6 24.300 6 15.500 12.500 8 21.500 6.500Z" stroke-width="4"/>' },
+  // a box with a white moon inside, like the other habits
+  sleep: { turn: 250, shape: flower,
+    cut: '<path transform="translate(24.500 23.500) scale(.56) translate(-23.500 -24.500)" d="M21.500 6.500C18.500 17.500 28 31 41 28.500 38.500 37 31.500 42 23.500 42 13.500 42 6 34.200 6 24.300 6 15.500 12.500 8 21.500 6.500Z" stroke-width="3"/>' },
 };
 
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -105,4 +108,6 @@ export const hasBigIcon = name => Object.hasOwn(badges, name);
 
 // A name without a picture (a habit you added yourself) gets the "idea" flower
 export const bigIcon = (name, spare = 'idea') => (hasBigIcon(name) ? `<svg class="big-icon" viewBox="0 0 48 48" aria-hidden="true">
-  <g mask="url(#badge-${name})"><use href="#mix" transform="rotate(${badges[name].turn} 24 24)"/><rect class="flat" width="48" height="48"/></g></svg>` : bigIcon(spare));
+  <g mask="url(#badge-${name})">${state.icons === 'petals'
+    ? `<image href="img/petal-${Object.keys(badges).indexOf(name) % 8 + 1}.webp" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>`
+    : `<use href="#mix" transform="rotate(${badges[name].turn} 24 24)"/>`}<rect class="flat" width="48" height="48"/></g></svg>` : bigIcon(spare));

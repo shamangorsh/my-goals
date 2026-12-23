@@ -48,6 +48,7 @@ const firstOwner = () => ({
   plan: defaultPlan(),      // Settings → My day
   steps: {},     // { handstand: 2 } = 2 steps of the skill are done
   theme: 'light', // light, dark or auto (dark in the evening)
+  icons: 'petals', // petals (blurry close-up flowers) or mix (soft colors)
 });
 
 // A new person starts with the habits and the day plan as an example, and empty lists
@@ -129,6 +130,7 @@ export function tidy(saved) {
     plan,
     steps: Object.fromEntries(Object.entries(isObject(saved.steps) ? saved.steps : {}).map(([k, v]) => [k, whole(v, 99)]).filter(([, v]) => v)),
     theme: ['light', 'dark', 'auto'].includes(saved.theme) ? saved.theme : 'light',
+    icons: saved.icons === 'mix' ? 'mix' : 'petals',
   };
 }
 

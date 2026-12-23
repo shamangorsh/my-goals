@@ -145,7 +145,7 @@ const RU = {
   Me: 'Я', 'The app calls you': 'Приложение называет тебя', 'The app does not know your name yet.': 'Приложение ещё не знает твоё имя.', 'Change my name': 'Изменить имя', 'Tell my name': 'Сказать имя',
   'What is your name?': 'Как тебя зовут?', 'Nice to meet you!': 'Приятно познакомиться!', 'The app says hello with this name': 'С этим именем приложение будет здороваться', 'Your first name': 'Твоё имя',
   Look: 'Вид', Light: 'Светлый', Dark: 'Тёмный', 'Dark in the evening': 'Тёмный вечером', '"Dark in the evening" turns on at 19:00 and off at 5:00.': '«Тёмный вечером» включается в 19:00 и выключается в 5:00.',
-  Language: 'Язык',
+  Language: 'Язык', Icons: 'Значки', 'Soft colors': 'Мягкие цвета', 'Flower petals': 'Лепестки цветов',
   'My habits': 'Мои привычки', Hidden: 'Скрыта', 'Every day': 'Каждый день', 'Only when you want': 'Только когда хочется',
   'Change habit': 'Изменить привычку', 'New habit': 'Новая привычка', 'Habit added': 'Привычка добавлена',
   'On the days you choose, a missed habit ends the streak. On other days it is free.': 'В выбранные дни пропуск обрывает серию. В другие дни привычка свободная.',
