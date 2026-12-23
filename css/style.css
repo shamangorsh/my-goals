@@ -394,6 +394,7 @@ body:has(.sheet[open]) { overflow: hidden; }
 .chip.more .icon { width: 14px; height: 14px; margin-right: -4px; }
 .note-chip { display: flex; flex-wrap: wrap; column-gap: 6px; margin-top: 10px; width: max-content; max-width: 100%; height: auto; min-height: 38px; padding-block: 8px; white-space: normal; color: inherit; text-decoration: none; text-align: left; }
 .note-chip b { text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 4px; }
+.row-links .link { display: flex; align-items: center; }
 .row-links { display: flex; justify-content: space-between; gap: 10px; margin: -4px 6px 8px; }
 .link[aria-pressed=true] { text-decoration-color: var(--rose); }
 .block h3 { color: var(--ink); font-size: 18px; letter-spacing: -.02em; }
@@ -426,11 +427,12 @@ body:has(.sheet[open]) { overflow: hidden; }
 .look { margin-top: 12px; }
 /* profile picture */
 .face { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.me { display: flex; align-items: center; gap: 14px; }
+.me { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
 .me .face.big { width: 64px; height: 64px; flex: none; box-shadow: 0 0 0 3px var(--fill); }
-.faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
-.faces button { aspect-ratio: 1; padding: 3px; border-radius: 50%; border: 2px solid transparent; }
-.faces [aria-pressed=true] { border-color: var(--rose); }
+.faces { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0 8px; }
+.faces button { position: relative; min-width: 0; height: 0; padding: 0 0 100%; border-radius: 50%; box-shadow: inset 0 0 0 2px transparent; } /* always a circle, also in Safari */
+.faces .face { position: absolute; top: 5px; left: 5px; width: calc(100% - 10px); height: calc(100% - 10px); }
+.faces [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--rose); }
 .round.has-face { padding: 0; overflow: hidden; }
 .panel h2.second { margin-top: 22px; }
 .look button { height: 42px; padding: 0 16px; font-size: 14px; color: var(--ink); }
