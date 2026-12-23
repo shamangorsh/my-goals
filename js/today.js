@@ -4,17 +4,18 @@ import { habits, isFree, isRest, dayCount, streak, bestStreak, scheduleFor, posi
 import { icon, bigIcon } from './art.js';
 import { picture } from './flowers.js';
 import { esc, headline, openSheet, plural } from './ui.js';
+import { editName } from './settings.js';
+import { account } from './sync.js';
 
 let shown = null;   // card the user is looking at (null = follow the clock)
 let picked = null;  // day picked in the week row (null = today)
 let lastDay = null;
 let lastHome = null;
 
-const greeting = hour =>
-  hour < 5 ? ['Good night,', 'Dilara']
-  : hour < 12 ? ['Good morning,', 'Dilara']
-  : hour < 17 ? ['Good afternoon,', 'Dilara']
-  : ['Good evening,', 'Dilara'];
+function greeting(hour) {
+  const part = hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+  return state.name ? [`Good ${part},`, esc(state.name)] : ['Good', part];
+}
 
 function view() {
   const t = now();
@@ -43,7 +44,7 @@ function goals(today) {
 function backupNote(today) {
   if (Object.keys(state.days).length < 3) return '';
   const days = state.lastBackup ? dayNumber(today) - dayNumber(state.lastBackup) : null;
-  if (days !== null && days < 7) return '';
+  if (account() || (days !== null && days < 7)) return ''; // with an account the data is already safe online
   return `<a class="chip note-chip" href="#settings" data-key="backup-note"><i></i>${days === null ? 'No backup yet.' : `Last backup: ${days} days ago.`} <b>Save one</b></a>`;
 }
 
@@ -181,6 +182,7 @@ export const today = {
         <span class="chip clock">${v.t.clock}</span>
         <a class="round small" href="#settings" data-key="settings" aria-label="Settings and backup">${icon('settings')}</a>
       </header>
+      ${state.name ? '' : '<button class="chip note-chip" data-do="name" data-key="name"><i></i>Hello! What is your name? <b>Tell me</b></button>'}
       ${backupNote(v.t.key)}
       ${headline(...lines)}
       ${goals(v.t.key)}
@@ -196,6 +198,7 @@ export const today = {
     if (action === 'habit') return toggleHabit(day, id);
     if (action === 'rest') return setHabit(day, 'rest', !isRest(day));
     if (action === 'review') editReview();
+    if (action === 'name') editName();
     if (action === 'pick') picked = day;
     if (action === 'home') shown = null;
     if (action === 'step') {

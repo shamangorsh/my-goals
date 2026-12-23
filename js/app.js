@@ -9,6 +9,7 @@ import { later } from './later.js';
 import { settings, importBackup } from './settings.js';
 import { progress } from './progress.js';
 import { state } from './store.js';
+import { sync, onNewData } from './sync.js';
 
 const TABS = [
   { id: 'today', label: 'Today', page: today },
@@ -98,6 +99,11 @@ setInterval(tick, 5000);
 document.addEventListener('visibilitychange', tick);
 
 draw();
+
+// With an account: take newer data when the app opens or comes back to the screen
+onNewData(() => { if (!sheetIsOpen()) draw(); });
+sync();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
 
 // Work without internet (only possible on a safe https address or on this PC)
 navigator.serviceWorker?.register('sw.js').catch(error => console.warn('Offline mode is off:', error.message));

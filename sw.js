@@ -3,7 +3,7 @@
 const CACHE = 'my-goals';
 const FILES = [
   './', 'css/style.css', 'manifest.webmanifest',
-  ...['app', 'art', 'blog', 'data', 'defaults', 'flowers', 'health', 'later', 'progress', 'settings', 'store', 'studies', 'time', 'today', 'ui'].map(x => `js/${x}.js`),
+  ...['app', 'art', 'blog', 'config', 'data', 'defaults', 'flowers', 'health', 'later', 'progress', 'settings', 'store', 'studies', 'sync', 'time', 'today', 'ui'].map(x => `js/${x}.js`),
   ...['latin', 'latin-ext', 'cyrillic', 'vietnamese'].map(x => `fonts/manrope-${x}.woff2`),
   ...['today', 'health', 'blog', 'studies', 'later'].map(x => `img/page-${x}.webp`),
   ...['pansy', 'poppy', 'ranunculus', 'sweetpea', 'iris', 'cosmos', 'columbine', 'magnolia'].map(x => `img/bloom-${x}.webp`),

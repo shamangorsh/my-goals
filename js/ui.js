@@ -34,6 +34,8 @@ const control = {
   text: f => `<input type="text" name="${f.name}" value="${esc(f.value)}" maxlength="${f.max ?? 120}" placeholder="${esc(f.placeholder)}" autocomplete="off" ${f.required ? 'required' : ''}>`,
   area: f => `<textarea name="${f.name}" rows="3" maxlength="2000" placeholder="${esc(f.placeholder)}">${esc(f.value)}</textarea>`,
   date: f => `<input type="date" name="${f.name}" value="${esc(f.value)}" max="${f.maxDate ?? ''}" ${f.optional ? '' : 'required'}>`,
+  email: f => `<input type="email" name="${f.name}" value="${esc(f.value)}" maxlength="120" autocomplete="email" autocapitalize="off" required>`,
+  password: f => `<input type="password" name="${f.name}" minlength="8" maxlength="72" autocomplete="${f.fresh ? 'new-password' : 'current-password'}" required>`,
   time: f => `<input type="time" name="${f.name}" value="${esc(f.value ? f.value.padStart(5, '0') : '')}">`,
   number: f => `<span class="stepper">
       <button type="button" class="round small" data-step="-1" aria-label="Less">${icon('minus')}</button>
@@ -91,24 +93,36 @@ sheet.addEventListener('click', event => {
   }
 });
 
-sheet.addEventListener('submit', event => {
+sheet.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
-  const bad = [...form.elements].find(x => x.willValidate && !x.checkValidity());
   const data = new FormData(form);
+  const short = current.fields.find(f => f.type === 'password' && String(data.get(f.name)).length < 8);
+  const bad = [...form.elements].find(x => x.willValidate && !x.checkValidity()) ?? (short && form.elements[short.name]);
   const empty = current.fields.find(f => f.required && !String(data.get(f.name)).trim());
   if (bad || empty) {
     const input = bad ?? form.elements[empty.name];
     const field = current.fields.find(f => f.name === input.name);
     form.querySelector('.error').textContent = field.type === 'number'
       ? `Please write a whole number from ${field.min ?? 0} to ${field.most ?? 9999}.`
-      : field.type === 'date' ? (field.maxDate ? 'Please choose a date, not in the future.' : 'Please choose a date.') : 'Please write something here first.';
+      : field.type === 'date' ? (field.maxDate ? 'Please choose a date, not in the future.' : 'Please choose a date.')
+      : field.type === 'email' ? 'Please write a real email address.'
+      : field.type === 'password' ? 'The password needs 8 letters or more.' : 'Please write something here first.';
     return input.focus();
   }
   const values = Object.fromEntries(current.fields.map(f => [f.name,
     f.type === 'check' ? data.has(f.name)
     : f.type === 'checks' ? data.getAll(f.name)
     : f.type === 'number' ? Number(data.get(f.name))
+    : f.type === 'password' ? String(data.get(f.name))
     : String(data.get(f.name) ?? '').trim()]));
-  finish(current.onSave(values), current.message);
+  // onSave may need the internet: wait for it. It can answer { error: '...' } to keep the form open.
+  const button = form.querySelector('[type=submit]');
+  const opened = current;
+  button.disabled = true;
+  const result = await opened.onSave(values);
+  if (current !== opened || !sheet.open) return; // the form was closed while waiting
+  button.disabled = false;
+  if (result?.error) { form.querySelector('.error').textContent = result.error; return; }
+  finish(result, opened.message);
 });

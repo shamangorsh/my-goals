@@ -23,8 +23,11 @@ const VIDEOS = [
   ['New Year at +30°C (Vlogmas)', 'sea'],
 ];
 
-const empty = () => ({
-  version: 3,
+// What the first owner of the app started with (data saved before accounts existed)
+const firstOwner = () => ({
+  version: 4,
+  name: 'Dilara',
+  savedAt: 0,
   days: {},      // { "2026-12-22": { languages: true, rest: true, ... } }
   videos: VIDEOS.map(([title, pillar], i) => ({ id: 'v' + (i + 1), title, pillar, status: 0, postedOn: null, note: '', hook: '', planDate: null, on: [], top: false })),
   results: [],   // { id, skill, date, value }
@@ -46,6 +49,11 @@ const empty = () => ({
   theme: 'light', // light, dark or auto (dark in the evening)
 });
 
+// A new person starts with the habits and the day plan as an example, and empty lists
+const empty = () => ({
+  ...firstOwner(), name: '', videos: [], goals: {}, books: [], courses: [], later: [],
+});
+
 const isObject = x => Boolean(x) && typeof x === 'object' && !Array.isArray(x);
 const isDate = x => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x));
 const text = x => (typeof x === 'string' ? x : '');
@@ -56,7 +64,7 @@ const PLATFORMS = ['tiktok', 'shorts', 'vk'];
 // Checks saved data, repairs it, and brings data from older versions up to date
 export function tidy(saved) {
   if (!isObject(saved) || !isObject(saved.days)) throw new Error('This is not a My Goals backup');
-  const start = empty();
+  const start = saved.version >= 4 ? empty() : firstOwner();
   const list = (name, make) => {
     // The first version had an empty video list, because the Blog tab did not exist yet
     const missing = !Array.isArray(saved[name]) || (!(saved.version >= 2) && !saved[name].length);
@@ -90,7 +98,9 @@ export function tidy(saved) {
     : start.plan[id]]));
 
   return {
-    version: 3,
+    version: 4,
+    name: (typeof saved.name === 'string' ? saved.name : start.name).trim().slice(0, 14),
+    savedAt: whole(saved.savedAt, 1e15), // when this data was last changed: the newest copy wins in sync
     days,
     videos: list('videos', v => {
       const status = whole(v.status, 4);
@@ -136,9 +146,13 @@ function load() {
 export const state = load();
 
 // Returns false when the phone could not save
+export const hooks = { saved: null }; // sync.js listens here
+
 export function save() {
   try {
+    state.savedAt = Date.now();
     localStorage.setItem(KEY, JSON.stringify(state));
+    hooks.saved?.();
     return true;
   } catch (error) {
     console.error('Could not save', error);
@@ -178,6 +192,23 @@ export function replaceAll(data) {
   Object.assign(state, data);
   return save();
 }
+
+// Newer data came from the account. The time stamp of that data stays as it is.
+export function applyRemote(data) {
+  try {
+    localStorage.setItem(KEY + '-before-sync', JSON.stringify(state));
+    Object.assign(state, data);
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch (error) {
+    console.error('Could not save', error);
+    return false;
+  }
+}
+
+// True when there is something worth keeping on this phone
+export const hasContent = () => Boolean(Object.keys(state.days).length || Object.keys(state.study).length
+  || state.results.length || state.videos.length || state.books.length || state.later.length || Object.keys(state.reviews).length);
 
 export function hasOldCopy() {
   try { return Boolean(localStorage.getItem(OLD_COPY)); } catch { return false; }

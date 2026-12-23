@@ -340,7 +340,7 @@ div.tile .tile-name { margin-top: auto; padding-top: 10px; }
 .sheet p { margin-top: 8px; }
 .field { min-width: 0; margin: 18px 0 0; padding: 0; border: 0; }
 .field > label, legend { display: block; margin: 0 4px 7px; padding: 0; font-size: 14px; font-weight: 600; }
-.sheet input[type=text], .sheet input[type=date], .sheet input[type=time], .sheet input[type=number], textarea, .search {
+.sheet input[type=text], .sheet input[type=email], .sheet input[type=password], .sheet input[type=date], .sheet input[type=time], .sheet input[type=number], textarea, .search {
   display: block; width: 100%; min-width: 0; min-height: 52px; padding: 13px 18px; border: 1px solid var(--line); border-radius: 24px;
   -webkit-appearance: none; appearance: none; background: var(--paper); color: inherit; font: 500 16px/1.4 Manrope, sans-serif; /* 16px: iPhone does not zoom in */
 }

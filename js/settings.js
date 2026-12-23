@@ -4,6 +4,7 @@ import { DAY_TYPES, ART, defaultHabits } from './defaults.js';
 import { habit, dayType } from './data.js';
 import { icon, bigIcon } from './art.js';
 import { esc, headline, filters, addButton, openSheet, changed, plural } from './ui.js';
+import { ready, account, sync, logIn, signUp, choose, logOut, deleteOnline } from './sync.js';
 
 const onHomeScreen = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const DAYS = [{ id: '1', name: 'Mon' }, { id: '2', name: 'Tue' }, { id: '3', name: 'Wed' }, { id: '4', name: 'Thu' }, { id: '5', name: 'Fri' }, { id: '6', name: 'Sat' }, { id: '0', name: 'Sun' }];
@@ -51,6 +52,77 @@ export async function importBackup(file) {
     onSave: () => replaceAll(data),
     message: 'Your backup is in the app now',
   });
+}
+
+// ---------- Me and my account ----------
+export function editName() {
+  openSheet({
+    title: 'What is your name?', message: 'Nice to meet you!',
+    fields: [{ type: 'text', name: 'name', label: 'The app says hello with this name', value: state.name, max: 14, placeholder: 'Your first name' }],
+    onSave({ name }) { state.name = name; return save(); },
+  });
+}
+
+// Both the phone and the account have data: the person chooses
+function askWhich() {
+  openSheet({
+    title: 'Which data do you want?',
+    note: 'This phone has data, and your account has data too. One of them will replace the other.',
+    button: 'Choose',
+    fields: [{ type: 'choice', name: 'keep', label: 'Keep', value: 'account', options: [{ id: 'account', name: 'The data in my account' }, { id: 'phone', name: 'The data on this phone' }] }],
+    async onSave({ keep }) {
+      const result = await choose(keep === 'account');
+      return result.error ? result : 'Done. Your data is in sync now.';
+    },
+  });
+}
+
+function openAccount(fresh) {
+  openSheet({
+    title: fresh ? 'Create my account' : 'Log in',
+    note: fresh ? 'Your marks will be saved in your account, so you can use them on any phone. Only you can see them.' : '',
+    button: fresh ? 'Create account' : 'Log in',
+    fields: [
+      { type: 'email', name: 'email', label: 'Email' },
+      { type: 'password', name: 'password', label: fresh ? 'Password (8 letters or more)' : 'Password', fresh },
+    ],
+    async onSave({ email, password }) {
+      const result = await (fresh ? signUp(email, password) : logIn(email, password));
+      if (result.error) return result;
+      if (result.confirm) return 'Almost done: open the email we sent you, then log in here.';
+      if (result.ask) { setTimeout(askWhich, 50); return true; }
+      return fresh ? 'Your account is ready 🎉' : 'Welcome back!';
+    },
+  });
+}
+
+function removeOnline() {
+  openSheet({
+    title: 'Delete my online data?',
+    note: 'The copy in your account will be deleted, and you will be logged out. The data on this phone stays.',
+    button: 'Delete online data',
+    async onSave() {
+      const result = await deleteOnline();
+      return result.error ? result : 'Your online data is deleted';
+    },
+  });
+}
+
+function accountPanel() {
+  if (!ready) return '';
+  const me = account();
+  const time = me?.syncedAt ? new Date(me.syncedAt + 7 * 3600000).toISOString().slice(11, 16) : '';
+  return `<section class="panel">
+    <h2>My account</h2>
+    ${me ? `<p>You are logged in as <b>${esc(me.email)}</b>. Your marks are copied to your account by themselves.</p>
+      <p class="muted">${me.problem ? `Last try did not work: ${esc(me.problem)}` : time ? `Last sync: ${time}` : 'Not synced yet'}</p>
+      <button class="pill main wide" data-do="sync" data-key="sync">Sync now</button>
+      <button class="pill wide" data-do="logout" data-key="logout">Log out</button>
+      <button class="link center" data-do="delete-online" data-key="delete-online">Delete my online data</button>`
+    : `<p>With an account your marks are safe online, and you can use them on any phone or computer.</p>
+      <button class="pill main wide" data-do="signup" data-key="signup">Create my account</button>
+      <button class="pill wide" data-do="login" data-key="login">I have an account: log in</button>`}
+  </section>`;
 }
 
 // ---------- Reminders: a calendar file for the iPhone Calendar ----------
@@ -159,13 +231,19 @@ export const settings = {
     const reminders = remindItems().length;
     return `<header class="top"><a class="chip" href="#today" data-key="back">${icon('left')}Today</a></header>
     ${headline('Make it', 'yours')}
+    ${accountPanel()}
     <section class="panel">
       <h2>Backup</h2>
-      <p>Your data lives only on this phone. Save a backup file once a week, so you never lose it.</p>
+      <p>${account() ? 'Your data is also in your account. A backup file is one more safe copy.' : 'Your data lives only on this phone. Save a backup file once a week, so you never lose it.'}</p>
       <p class="muted">${state.lastBackup ? `Last backup: ${shortDate(state.lastBackup)}` : 'No backup yet'}</p>
       <button class="pill main wide" data-do="export" data-key="export">${icon('up')}Save a backup</button>
       <label class="pill wide" for="import">${icon('down')}Open a backup<input class="hide" type="file" id="import" data-key="import" accept=".json,application/json"></label>
       ${hasOldCopy() ? '<button class="link center" data-do="undo" data-key="undo">Undo the last import</button>' : ''}
+    </section>
+    <section class="panel">
+      <h2>Me</h2>
+      <p>${state.name ? `The app calls you <b>${esc(state.name)}</b>.` : 'The app does not know your name yet.'}</p>
+      <button class="pill wide" data-do="name" data-key="name">${state.name ? 'Change my name' : 'Tell my name'}</button>
     </section>
     <section class="panel">
       <h2>Look</h2>
@@ -199,6 +277,12 @@ export const settings = {
     if (action === 'undo') return undoImport() && 'Your old data is back';
     if (action === 'theme') { state.theme = id; return save(); }
     if (action === 'filter') type = id;
+    if (action === 'name') editName();
+    if (action === 'signup') openAccount(true);
+    if (action === 'login') openAccount(false);
+    if (action === 'delete-online') removeOnline();
+    if (action === 'logout') { logOut(); return 'You are logged out. Your data stays on this phone.'; }
+    if (action === 'sync') sync().then(ok => changed(true, ok ? 'Everything is in sync' : 'Sync did not work. Is the internet on?'));
     if (action === 'new-habit') editHabit();
     if (action === 'habit') editHabit(habit(id));
     if (action === 'new-item') editItem();
