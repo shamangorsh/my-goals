@@ -1,0 +1,104 @@
+import { now } from './time.js';
+import { icon } from './art.js';
+import { sheetIsOpen } from './ui.js';
+import { today } from './today.js';
+import { health, readChart } from './health.js';
+import { blog } from './blog.js';
+import { studies } from './studies.js';
+import { later } from './later.js';
+import { settings, importBackup } from './settings.js';
+import { progress } from './progress.js';
+import { state } from './store.js';
+
+const TABS = [
+  { id: 'today', label: 'Today', page: today },
+  { id: 'health', label: 'Health', page: health },
+  { id: 'blog', label: 'Blog', page: blog },
+  { id: 'studies', label: 'Studies', page: studies },
+  { id: 'later', label: 'Later', page: later },
+];
+const HIDDEN = [{ id: 'settings', page: settings }, { id: 'progress', page: progress }]; // opened from the Today page
+
+const page = document.getElementById('page');
+const bar = document.getElementById('bar');
+const toast = document.getElementById('toast');
+
+const currentTab = () => [...TABS, ...HIDDEN].find(t => '#' + t.id === location.hash) ?? TABS[0];
+
+function sky(hour) {
+  if (hour >= 5 && hour < 16) return 'day';
+  if (hour >= 16 && hour < 19) return 'sunset';
+  return 'night';
+}
+
+let drawnAt = '';
+
+function draw() {
+  const focused = document.activeElement?.dataset?.key; // keep the keyboard focus
+  const scrolled = page.querySelector('[data-keep]')?.scrollLeft;
+  const t = now();
+  const tab = currentTab();
+  drawnAt = t.key + t.clock;
+  const dark = state.theme === 'dark' || (state.theme === 'auto' && sky(t.hour) === 'night');
+  Object.assign(document.documentElement.dataset, { sky: sky(t.hour), tab: tab.id, theme: dark ? 'dark' : 'light' });
+  document.querySelector('meta[name=theme-color]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--top').trim();
+  page.innerHTML = tab.page.render();
+  bar.innerHTML = TABS.map(x => `
+    <a href="#${x.id}" data-key="tab-${x.id}" ${x === tab ? 'aria-current="page"' : ''}>${icon(x.id)}<span>${x.label}</span></a>`).join('');
+  if (scrolled) page.querySelector('[data-keep]')?.scrollTo(scrolled, 0);
+  if (focused) document.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+}
+
+let toastTimer;
+function say(text) {
+  toast.textContent = text;
+  toast.classList.add('is-open');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('is-open'), 3500);
+}
+
+// "saved" can be false (the phone could not save), true, or a text to show
+function report(saved, message) {
+  if (!saved) say('Your phone did not save this. Is private mode on?');
+  else if (message ?? typeof saved === 'string') say(message ?? saved);
+}
+
+page.addEventListener('click', event => {
+  const button = event.target.closest('[data-do]');
+  if (!button) return;
+  const saved = currentTab().page.act(button);
+  if (!sheetIsOpen()) draw();
+  report(saved);
+});
+document.addEventListener('changed', ({ detail }) => { draw(); report(detail.saved, detail.message); });
+
+page.addEventListener('change', event => {
+  if (event.target.id === 'import' && event.target.files[0]) importBackup(event.target.files[0]);
+});
+for (const type of ['pointerdown', 'pointermove']) page.addEventListener(type, readChart);
+page.addEventListener('input', event => currentTab().page.input?.(event.target)); // typing in a search box
+
+let lastTab = currentTab();
+window.addEventListener('hashchange', () => {
+  if (lastTab !== currentTab()) window.scrollTo(0, 0);
+  lastTab = currentTab();
+  draw();
+});
+
+// Data was changed in another window: show the newest data
+window.addEventListener('storage', () => { if (!sheetIsOpen()) location.reload(); });
+
+// Follow the clock
+const tick = () => {
+  const t = now();
+  if (!document.hidden && !sheetIsOpen() && drawnAt !== t.key + t.clock) draw();
+};
+setInterval(tick, 5000);
+document.addEventListener('visibilitychange', tick);
+
+draw();
+
+// Work without internet (only possible on a safe https address or on this PC)
+navigator.serviceWorker?.register('sw.js').catch(error => console.warn('Offline mode is off:', error.message));
+navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clean our data
