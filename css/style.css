@@ -163,6 +163,8 @@ main {
   position: relative; height: 292px; padding: 18px 22px; overflow: hidden;
   border-radius: 32px; background: var(--paper); box-shadow: var(--shadow);
 }
+/* Night: a soft lamp behind the flower */
+:root[data-theme=dark] .card { background: radial-gradient(ellipse 78% 74% at 50% 92%, #f3d9e6 0, #dcb6d2 26%, rgb(168 128 172 / .72) 50%, rgb(96 76 120 / .4) 74%, transparent 100%), var(--paper); }
 .card-top, .card h2, .card p { position: relative; z-index: 1; }
 .card-top { display: flex; align-items: center; justify-content: space-between; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .tag { padding: 4px 12px; border-radius: 99px; background: var(--fill); color: var(--ink); font-size: 13px; font-weight: 600; }
