@@ -93,9 +93,21 @@ sheet.addEventListener('click', event => {
   }
 });
 
+// A 0 in a number box goes away when you tap the box, so it does not mix with the new number.
+// If nothing is written, the 0 comes back.
+sheet.addEventListener('focusin', ({ target }) => {
+  if (target.type === 'number' && target.value !== '' && Number(target.value) === 0) {
+    target.value = '';
+    target.placeholder = '0';
+  }
+});
+const zeroBack = input => { if (input.type === 'number' && input.placeholder === '0' && !input.value && !input.validity.badInput) input.value = '0'; };
+sheet.addEventListener('focusout', event => zeroBack(event.target));
+
 sheet.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
+  [...form.elements].forEach(zeroBack);
   const data = new FormData(form);
   const short = current.fields.find(f => f.type === 'password' && String(data.get(f.name)).length < 8);
   const bad = [...form.elements].find(x => x.willValidate && !x.checkValidity()) ?? (short && form.elements[short.name]);
