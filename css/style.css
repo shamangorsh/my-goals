@@ -151,7 +151,7 @@ main {
 .track i { display: block; height: 100%; border-radius: 9px; background: linear-gradient(90deg, var(--lilac), var(--rose)); }
 
 /* ---------- Card stack ---------- */
-.stack { position: relative; margin-top: 18px; padding: 56px 0 28px; }
+.stack { position: relative; margin-top: 18px; padding: 56px 0 28px; touch-action: pan-y; user-select: none; -webkit-user-select: none; } /* pan-y: up and down scrolls the page, left and right swipes the cards */
 .behind {
   position: absolute; left: 0; right: 0; height: 90px; padding: 9px 26px;
   border-radius: 30px; background: var(--paper); font-weight: 600; box-shadow: var(--shadow-small);

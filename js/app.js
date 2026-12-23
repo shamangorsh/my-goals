@@ -81,6 +81,34 @@ page.addEventListener('change', event => {
   if (event.target.id === 'import' && event.target.files[0]) importBackup(event.target.files[0]);
 });
 for (const type of ['pointerdown', 'pointermove']) page.addEventListener(type, readChart);
+// Swipe the day cards on the Today page with a finger (or drag with the mouse): left = next, right = before.
+let swipe = null;
+page.addEventListener('pointerdown', event => {
+  const stack = event.target.closest('.stack');
+  if (stack && event.isPrimary && !event.target.closest('.controls')) swipe = { stack, x: event.clientX, y: event.clientY, id: event.pointerId, moved: 0 };
+});
+page.addEventListener('pointermove', event => {
+  if (!swipe || event.pointerId !== swipe.id) return;
+  swipe.moved = event.clientX - swipe.x;
+  const card = swipe.stack.querySelector('.card');
+  if (card && Math.abs(swipe.moved) > 8) card.style.transform = `translateX(${swipe.moved * .5}px) rotate(${swipe.moved * .02}deg)`; // the card follows the finger
+});
+const endSwipe = event => {
+  if (!swipe || event.pointerId !== swipe.id) return;
+  const { stack, moved, y } = swipe;
+  swipe = null;
+  const card = stack.querySelector('.card');
+  if (card) card.style.transform = '';
+  if (event.type === 'pointercancel' || Math.abs(moved) < 45 || Math.abs(event.clientY - y) > Math.abs(moved)) return;
+  const noTap = stop => { stop.stopPropagation(); stop.preventDefault(); }; // a swipe is not a tap
+  page.addEventListener('click', noTap, true);
+  setTimeout(() => {
+    page.removeEventListener('click', noTap, true);
+    stack.querySelector(`[data-key=${moved < 0 ? 'next' : 'prev'}]:not([disabled])`)?.click();
+  }, 0);
+};
+page.addEventListener('pointerup', endSwipe);
+page.addEventListener('pointercancel', endSwipe);
 page.addEventListener('input', event => currentTab().page.input?.(event.target)); // typing in a search box
 
 let lastTab = currentTab();
