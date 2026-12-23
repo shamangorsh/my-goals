@@ -180,7 +180,7 @@ export const today = {
       <header class="top">
         <span class="chip"><i></i>${dayName(v.t.key).slice(0, 3)}, ${shortDate(v.t.key).split(' ')[0]} ${monthName(v.t.key)}</span>
         <span class="chip clock">${v.t.clock}</span>
-        <a class="round small" href="#settings" data-key="settings" aria-label="Settings and backup">${icon('settings')}</a>
+        <a class="round small${state.face ? ' has-face' : ''}" href="#settings" data-key="settings" aria-label="Settings and backup">${state.face ? `<img class="face" src="img/face-${state.face}.webp" alt="">` : icon('settings')}</a>
       </header>
       ${state.name ? '' : '<button class="chip note-chip" data-do="name" data-key="name"><i></i>Hello! What is your name? <b>Tell me</b></button>'}
       ${backupNote(v.t.key)}

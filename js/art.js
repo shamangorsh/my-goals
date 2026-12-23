@@ -63,7 +63,7 @@ const badges = {
   pushups: { turn: 170, shape: circle, cut: pen('M11.500 31.500 30 23.500M29 24.500V32M11.500 32h25', 3.6) + head(34.500, 20) },
   handstand: { turn: 230, shape: hexagon, cut: pen('M18 36v-7l6-5 6 5v7M24 24V11', 3.6) + head(24, 31.500) },
   lsit: { turn: 320, shape: square, cut: pen('M19 21v9h17M19 22l-5 4v9', 3.6) + head(19, 14) },
-  japanese: { turn: 30, shape: circle, cut: letter('あ') },
+  japanese: { turn: 30, petal: 2, shape: circle, cut: letter('あ') },
   english: { turn: 210, shape: square, cut: letter('A', 27) },
   vietnamese: { turn: 120, shape: flower, cut: letter('Đ', 25) },
   piano: { turn: 80, shape: square, cut: pen('M17.500 5v38M30.500 5v38', 2) + pen('M17.500 7v18M30.500 7v18', 6) },

@@ -7,7 +7,7 @@ const FILES = [
   ...['latin', 'latin-ext', 'cyrillic', 'vietnamese'].map(x => `fonts/manrope-${x}.woff2`),
   ...['today', 'health', 'blog', 'studies', 'later'].map(x => `img/page-${x}.webp`),
   ...['pansy', 'poppy', 'ranunculus', 'sweetpea', 'iris', 'cosmos', 'columbine', 'magnolia'].map(x => `img/bloom-${x}.webp`),
-  ...[1, 2, 3, 4, 5, 6, 7, 8].map(x => `img/petal-${x}.webp`),
+  ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(x => [`img/petal-${x}.webp`, `img/face-${x}.webp`]),
   ...[180, 192, 512].map(x => `img/icon-${x}.png`),
 ];
 

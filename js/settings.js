@@ -242,7 +242,11 @@ export const settings = {
     </section>
     <section class="panel">
       <h2>Me</h2>
-      <p>${state.name ? `The app calls you <b>${esc(state.name)}</b>.` : 'The app does not know your name yet.'}</p>
+      <div class="me">${state.face ? `<img class="face big" src="img/face-${state.face}.webp" alt="">` : ''}
+        <p>${state.name ? `The app calls you <b>${esc(state.name)}</b>.` : 'The app does not know your name yet.'}</p></div>
+      <h2 class="second">My picture</h2>
+      <div class="faces">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button data-do="face" data-id="${n}" data-key="face-${n}" aria-pressed="${state.face === n}" aria-label="Picture ${n}"><img class="face" src="img/face-${n}.webp" alt="" loading="lazy"></button>`).join('')}</div>
+      ${state.face ? '<button class="link" data-do="face" data-id="0" data-key="face-0">No picture</button>' : ''}
       <button class="pill wide" data-do="name" data-key="name">${state.name ? 'Change my name' : 'Tell my name'}</button>
     </section>
     <section class="panel">
@@ -281,6 +285,7 @@ export const settings = {
     if (action === 'undo') return undoImport() && 'Your old data is back';
     if (action === 'theme') { state.theme = id; return save(); }
     if (action === 'lang') { state.lang = id; return save(); }
+    if (action === 'face') { state.face = Number(id); return save(); }
     if (action === 'icons') { state.icons = id; return save(); }
     if (action === 'filter') type = id;
     if (action === 'name') editName();
