@@ -48,7 +48,7 @@ const firstOwner = () => ({
   plan: defaultPlan(),      // Settings → My day
   steps: {},     // { handstand: 2 } = 2 steps of the skill are done
   theme: 'light', // light, dark or auto (dark in the evening)
-  face: 0,         // profile picture: 0 = none, 1–8 = a flower
+  face: 0,         // profile picture: 0 = none, 1–10 = a flower (9 and 10 are the lilies)
   icons: 'petals', // petals (blurry close-up flowers) or mix (soft colors)
 });
 
@@ -134,7 +134,7 @@ export function tidy(saved) {
     steps: Object.fromEntries(Object.entries(isObject(saved.steps) ? saved.steps : {}).map(([k, v]) => [k, whole(v, 99)]).filter(([, v]) => v)),
     theme: ['light', 'dark', 'auto'].includes(saved.theme) ? saved.theme : 'light',
     icons: saved.icons === 'mix' ? 'mix' : 'petals',
-    face: whole(saved.face, 8),
+    face: whole(saved.face, 10),
   };
 }
 
