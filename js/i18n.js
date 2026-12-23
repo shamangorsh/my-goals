@@ -165,6 +165,7 @@ const duration = (h, m) => [h && `${h} ч`, m && `${m} мин`].filter(Boolean).
 // [pattern of the English text, how to say it in Russian]
 const RULES = [
   [/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (\d+) (\w+)$/, (_, d, n, m) => `${WEEKDAYS[d]}, ${n} ${MONTH_OF[month(m)] ?? m}`],
+  [new RegExp(`^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\\d+) (${ANY_MONTH})$`), (_, d, n, m) => `${RU[d]}, ${n} ${MONTH_OF[month(m)]}`],
   [new RegExp(`^(${ANY_MONTH}) (\\d{4})$`), (_, m, y) => `${MONTH_NAME[month(m)]} ${y}`],
   [/^(\d+) of (\d+) done$/, (_, a, b) => `${a} из ${b} готово`],
   [/^(\d+) of (\d+) gym days this week$/, (_, a, b) => `${a} из ${b} дней зала на этой неделе`],

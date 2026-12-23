@@ -1,4 +1,4 @@
-import { now, niceDate, shortDate, dayName, weekOf, addDays, dayNumber } from './time.js';
+import { now, niceDate, shortDate, dayName, weekOf, addDays, dayNumber, monthName } from './time.js';
 import { state, save, isDone, toggleHabit, setHabit } from './store.js';
 import { habits, isFree, isRest, dayCount, streak, bestStreak, scheduleFor, position, weekGoals } from './data.js';
 import { icon, bigIcon } from './art.js';
@@ -178,7 +178,7 @@ export const today = {
     const lines = greeting(v.t.hour);
     return `
       <header class="top">
-        <span class="chip"><i></i>${niceDate(v.t.key)}</span>
+        <span class="chip"><i></i>${dayName(v.t.key).slice(0, 3)}, ${shortDate(v.t.key).split(' ')[0]} ${monthName(v.t.key)}</span>
         <span class="chip clock">${v.t.clock}</span>
         <a class="round small" href="#settings" data-key="settings" aria-label="Settings and backup">${icon('settings')}</a>
       </header>

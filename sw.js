@@ -21,7 +21,8 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const saved = await cache.match(request, { ignoreSearch: true });
-    const fresh = fetch(request).then(async response => {
+    // 'no-cache' = always ask the server if there is a newer file, so updates show at once
+    const fresh = fetch(request, { cache: 'no-cache' }).then(async response => {
       if (response.ok) await cache.put(request, response.clone());
       return response;
     });
