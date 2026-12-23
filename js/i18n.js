@@ -108,6 +108,9 @@ const RU = {
   'Change the date to fix an earlier day.': 'Поменяй дату, чтобы исправить прошлый день.', 'Minutes on that day': 'Минут в этот день',
   'Change book': 'Изменить книгу', 'New book': 'Новая книга', 'Book added': 'Книга добавлена', Title: 'Название', Author: 'Автор', 'Where is it?': 'Где она?',
   'Finished on': 'Прочитано', 'How was it?': 'Как тебе книга?', 'No mark': 'Без оценки', 'Ideas, quotes, what you felt...': 'Мысли, цитаты, впечатления...',
+  'I count in': 'Считаю в', Pages: 'Страницах', 'Minutes (audiobook)': 'Минутах (аудиокнига)', 'How much is done': 'Сколько уже прочитано или прослушано',
+  'How much is in the whole book (0 = I do not know)': 'Сколько всего в книге (0 = не знаю)', 'My review': 'Мой отзыв', 'What did you like? Who should read it?': 'Что понравилось? Кому стоит прочитать?',
+  'The done part is bigger than the whole book.': 'Прочитано больше, чем есть в книге.',
   'Change topic': 'Изменить тему', 'New topic': 'Новая тема', 'Topic added': 'Тема добавлена', 'For example: Psychology': 'Например: психология', 'Videos watched': 'Просмотрено видео',
 
   // ----- Later
@@ -207,6 +210,10 @@ const RULES = [
   [/^finished (.+)$/, (_, d) => `прочитано ${tr(d)}`],
   [/^(\d+) min of languages today$/, (_, n) => `${n} мин языков сегодня`],
   [/^(\d+) of (\d+) min today$/, (_, a, b) => `${a} из ${b} мин сегодня`],
+  [/^(\d+) of (\d+) pages$/, (_, a, b) => `${a} из ${b} стр.`],
+  [/^(\d+) of (\d+) min$/, (_, a, b) => `${a} из ${b} мин`],
+  [/^(\d+) pages read$/, (_, n) => `прочитано ${n} стр.`],
+  [/^(\d+) min listened$/, (_, n) => `прослушано ${n} мин`],
   [/^(\d+) min today$/, (_, n) => `${n} мин сегодня`],
   [/^(\d+) min this week$/, (_, n) => `${n} мин за неделю`],
   [new RegExp(`^In (${ANY_MONTH}): (.+)$`), (_, m, rest) => `В ${MONTH_IN[month(m)]}: ${rest.split(', ').map(tr).join(', ')}`],

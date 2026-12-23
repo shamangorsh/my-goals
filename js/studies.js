@@ -52,6 +52,10 @@ function editMinutes(language) {
   });
 }
 
+// "120 of 400 pages" or "90 min listened". Empty when nothing is written yet.
+const bookProgress = b => (b.read || b.total) && b.status !== 'want'
+  ? (b.total ? `${b.read} of ${b.total} ${b.unit}` : `${b.read} ${b.unit === 'min' ? 'min listened' : 'pages read'}`) : '';
+
 function editBook(book) {
   const t = now();
   openSheet({
@@ -61,12 +65,17 @@ function editBook(book) {
       { type: 'text', name: 'author', label: 'Author', value: book?.author },
       { type: 'choice', name: 'status', label: 'Where is it?', value: book?.status ?? 'want', options: SHELVES },
       ...(book?.status === 'done' ? [{ type: 'date', name: 'doneOn', label: 'Finished on', value: book.doneOn ?? t.key, maxDate: t.key }] : []),
+      { type: 'choice', name: 'unit', label: 'I count in', value: book?.unit ?? 'pages', options: [{ id: 'pages', name: 'Pages' }, { id: 'min', name: 'Minutes (audiobook)' }] },
+      { type: 'number', name: 'read', label: 'How much is done', value: book?.read ?? 0, most: 99999 },
+      { type: 'number', name: 'total', label: 'How much is in the whole book (0 = I do not know)', value: book?.total ?? 0, most: 99999 },
       { type: 'choice', name: 'rating', label: 'How was it?', value: String(book?.rating ?? 0), options: [{ id: '0', name: 'No mark' }, ...[1, 2, 3, 4, 5].map(n => ({ id: String(n), name: String(n) }))] },
+      { type: 'area', name: 'review', label: 'My review', value: book?.review, placeholder: 'What did you like? Who should read it?' },
       { type: 'area', name: 'note', label: 'Notes', value: book?.note, placeholder: 'Ideas, quotes, what you felt...' },
     ],
-    onSave({ title, author, status, doneOn, rating, note }) {
+    onSave({ title, author, status, doneOn, rating, note, review, unit, read, total }) {
+      if (total && read > total) return { error: 'The done part is bigger than the whole book.' };
       const b = book ? find('books', book.id) : { id: newId(), doneOn: null };
-      Object.assign(b, { title, author, status, note, rating: Number(rating), doneOn: status === 'done' ? doneOn ?? b.doneOn ?? t.key : null });
+      Object.assign(b, { title, author, status, note, review, unit, read, total, rating: Number(rating), doneOn: status === 'done' ? doneOn ?? b.doneOn ?? t.key : null });
       if (!book) state.books.unshift(b);
       shelf = status;
       return save();
@@ -120,6 +129,8 @@ export const studies = {
       ${filters(SHELVES.map(s => ({ ...s, count: state.books.filter(b => b.status === s.id).length })), shelf)}
       ${list.length ? `<ul class="list">${list.map(b => `<li><button class="row" data-do="book" data-id="${esc(b.id)}" data-key="b-${esc(b.id)}">
           <span class="what"><b>${esc(b.title)}</b><small>${esc([b.author, b.doneOn && `finished ${shortDate(b.doneOn)}`, b.rating && `${b.rating} of 5`].filter(Boolean).join(', '))}</small>
+            ${bookProgress(b) ? `<small class="pages">${bookProgress(b)}${b.total ? ` · ${Math.round(b.read / b.total * 100)}%` : ''}</small>${b.total ? `<span class="track"><i style="width:${Math.min(100, b.read / b.total * 100)}%"></i></span>` : ''}` : ''}
+            ${b.review ? `<small class="note review">${esc(b.review)}</small>` : ''}
             ${b.note ? `<small class="note">${esc(b.note)}</small>` : ''}</span></button>
           ${b.status === 'done' ? `<span class="ok">${icon('check')}</span>`
             : `<button class="next" data-do="move-book" data-id="${esc(b.id)}" data-key="mb-${esc(b.id)}">${b.status === 'want' ? 'Start' : 'Finish'}</button>`}</li>`).join('')}</ul>`
@@ -145,7 +156,7 @@ export const studies = {
     if (action === 'move-book') {
       const book = find('books', id);
       if (book.status === 'want') book.status = 'reading';
-      else Object.assign(book, { status: 'done', doneOn: t.key });
+      else Object.assign(book, { status: 'done', doneOn: t.key, read: book.total || book.read });
       return save() && (book.status === 'done' ? 'Finished! 🎉' : 'Moved to Reading');
     }
     if (action === 'new-course') editCourse();

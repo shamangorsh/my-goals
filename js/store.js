@@ -34,7 +34,7 @@ const firstOwner = () => ({
   results: [],   // { id, skill, date, value }
   goals: { pullups: 15 },
   study: {},     // { "2026-12-22": { japanese: 30 } } in minutes
-  books: [{ id: 'b1', title: 'Anna Karenina', author: 'Leo Tolstoy', status: 'reading', doneOn: null, note: '', rating: 0 }],
+  books: [{ id: 'b1', title: 'Anna Karenina', author: 'Leo Tolstoy', status: 'reading', doneOn: null, note: '', rating: 0, review: '', unit: 'pages', total: 0, read: 0 }],
   courses: [{ id: 'c1', title: 'Biology', watched: 0 }],
   later: [
     { id: 'l1', title: 'Piano', note: '', icon: 'piano', started: false, habit: '' },
@@ -119,7 +119,9 @@ export function tidy(saved) {
     study: byDate(saved.study, x => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, whole(v, 1440)]).filter(([, v]) => v))),
     books: list('books', b => {
       const status = ['want', 'reading', 'done'].includes(b.status) ? b.status : 'want';
+      const total = whole(b.total, 99999);
       return { title: text(b.title) || 'No title', author: text(b.author), status, note: text(b.note), rating: whole(b.rating, 5),
+        review: text(b.review), unit: b.unit === 'min' ? 'min' : 'pages', total, read: Math.min(whole(b.read, 99999), total || 99999),
         doneOn: status === 'done' && isDate(b.doneOn) ? b.doneOn : null };
     }),
     courses: list('courses', c => ({ title: text(c.title) || 'No title', watched: whole(c.watched, 9999) })),

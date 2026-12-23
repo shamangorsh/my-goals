@@ -279,6 +279,9 @@ div.tile .tile-name { margin-top: auto; padding-top: 10px; }
 .list .row { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 44px; text-align: left; }
 .list .row .icon { width: 16px; opacity: .6; }
 .what b { overflow-wrap: anywhere; }
+.what .pages { display: block; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.what .track { display: block; margin: 5px 0 4px; }
+.what .review { display: block; font-style: italic; }
 
 /* ---------- Health ---------- */
 .hero-number b { font-size: 46px; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
