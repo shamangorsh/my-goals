@@ -71,7 +71,7 @@ const badges = {
   shop: { turn: 150, shape: '<path d="M10 14h28l3 26H7Z" stroke-width="7"/>', cut: pen('M17 19c0 10 14 10 14 0', 3.6) },
   course: { turn: 20, shape: flower, cut: '<path d="M20 17v14l12-7Z" stroke-width="3.500"/>' },
   idea: { turn: 280, shape: flower, cut: '<circle cx="24" cy="24" r="6"/>' },
-  gym: { turn: 0, shape: '<path d="M41 24 32.500 38.700h-17L7 24 15.500 9.300h17Z" stroke-width="8"/>',
+  gym: { turn: 0, petal: 4, shape: '<path d="M41 24 32.500 38.700h-17L7 24 15.500 9.300h17Z" stroke-width="8"/>',
     cut: pen('M17 24h14', 3.6) + pen('M17.500 18.300v11.400M30.500 18.300v11.400', 4.4) + pen('M11.800 21.600v4.800M36.200 21.600v4.800', 3.4) },
   blog: { turn: 95, shape: '<rect x="4" y="4" width="40" height="40" rx="11"/>',
     cut: '<path d="M19.500 17v14l12-7Z" stroke-width="3.500"/>' },
@@ -109,5 +109,5 @@ export const hasBigIcon = name => Object.hasOwn(badges, name);
 // A name without a picture (a habit you added yourself) gets the "idea" flower
 export const bigIcon = (name, spare = 'idea') => (hasBigIcon(name) ? `<svg class="big-icon" viewBox="0 0 48 48" aria-hidden="true">
   <g mask="url(#badge-${name})">${state.icons === 'petals'
-    ? `<image href="img/petal-${Object.keys(badges).indexOf(name) % 8 + 1}.webp" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>`
+    ? `<image href="img/petal-${badges[name].petal ?? Object.keys(badges).indexOf(name) % 8 + 1}.webp" width="48" height="48" preserveAspectRatio="xMidYMid slice"/>`
     : `<use href="#mix" transform="rotate(${badges[name].turn} 24 24)"/>`}<rect class="flat" width="48" height="48"/></g></svg>` : bigIcon(spare));
