@@ -1,5 +1,5 @@
 import { now, shortDate, weekOf, weekday, toMinutes } from './time.js';
-import { state, save, tidy, backupText, replaceAll, hasOldCopy, undoImport, newId } from './store.js';
+import { state, save, tidy, backupText, replaceAll, hasOldCopy, undoImport, newId, myList, addMyList } from './store.js';
 import { DAY_TYPES, ART, defaultHabits } from './defaults.js';
 import { habit, dayType } from './data.js';
 import { icon, bigIcon } from './art.js';
@@ -225,13 +225,23 @@ function dayPlan() {
   </section>`;
 }
 
+function listPanel() {
+  const list = myList();
+  if (!list) return '';
+  return `<section class="panel">
+    <h2>Your ideas are waiting</h2>
+    <p>${list.videos.length ? `<b>${plural(list.videos.length, 'video idea')}</b>${list.later.length ? ' + ' : ' '}` : ''}${list.later.length ? `<b>${plural(list.later.length, 'future goal')}</b> ` : ''}<span>from your first plan. Nothing in the app will be changed or deleted.</span></p>
+    <button class="pill main wide" data-do="my-list" data-key="my-list">${icon('plus')}Add them to my app</button>
+  </section>`;
+}
+
 export const settings = {
   render() {
     type ??= dayType(now().key);
     const reminders = remindItems().length;
     return `<header class="top"><a class="chip" href="#today" data-key="back">${icon('left')}Today</a></header>
     ${headline('Make it', 'yours')}
-    <div class="cols three right"><div class="col">${accountPanel()}
+    <div class="cols three right"><div class="col">${listPanel()}${accountPanel()}
     <section class="panel">
       <h2>Backup</h2>
       <p>${account() ? 'Your data is also in your account. A backup file is one more safe copy.' : 'Your data lives only on this device. Save a backup file once a week, so you never lose it.'}</p>
@@ -280,6 +290,7 @@ export const settings = {
 
   act(button) {
     const { do: action, id } = button.dataset;
+    if (action === 'my-list') return addMyList() && 'Added! Look at Blog and Later.';
     if (action === 'export') exportBackup();
     if (action === 'calendar') exportCalendar();
     if (action === 'undo') return undoImport() && 'Your old data is back';

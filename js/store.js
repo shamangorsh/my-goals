@@ -23,6 +23,14 @@ const VIDEOS = [
   ['New Year at +30°C (Vlogmas)', 'sea'],
 ];
 
+const LATER = [
+  { id: 'l1', title: 'Piano', note: '', icon: 'piano', started: false, habit: '' },
+  { id: 'l2', title: 'One European language', note: 'German, French, Spanish or Italian', icon: 'europe', started: false, habit: '' },
+  { id: 'l3', title: 'Etsy shop', note: 'Digital products', icon: 'shop', started: false, habit: '' },
+  { id: 'l4', title: 'My own course', note: 'When the blog is big', icon: 'course', started: false, habit: '' },
+];
+const newVideo = ([title, pillar], i) => ({ id: 'v' + (i + 1), title, pillar, status: 0, postedOn: null, note: '', hook: '', planDate: null, on: [], top: false });
+
 // What the first owner of the app started with (data saved before accounts existed)
 const firstOwner = () => ({
   version: 4,
@@ -30,23 +38,19 @@ const firstOwner = () => ({
   lang: 'en',
   savedAt: 0,
   days: {},      // { "2026-12-22": { languages: true, rest: true, ... } }
-  videos: VIDEOS.map(([title, pillar], i) => ({ id: 'v' + (i + 1), title, pillar, status: 0, postedOn: null, note: '', hook: '', planDate: null, on: [], top: false })),
+  videos: VIDEOS.map(newVideo),
   results: [],   // { id, skill, date, value }
   goals: { pullups: 15 },
   study: {},     // { "2026-12-22": { japanese: 30 } } in minutes
   books: [{ id: 'b1', title: 'Anna Karenina', author: 'Leo Tolstoy', status: 'reading', doneOn: null, note: '', rating: 0, review: '', unit: 'pages', total: 0, read: 0 }],
   courses: [{ id: 'c1', title: 'Biology', watched: 0 }],
-  later: [
-    { id: 'l1', title: 'Piano', note: '', icon: 'piano', started: false, habit: '' },
-    { id: 'l2', title: 'One European language', note: 'German, French, Spanish or Italian', icon: 'europe', started: false, habit: '' },
-    { id: 'l3', title: 'Etsy shop', note: 'Digital products', icon: 'shop', started: false, habit: '' },
-    { id: 'l4', title: 'My own course', note: 'When the blog is big', icon: 'course', started: false, habit: '' },
-  ],
+  later: LATER.map(l => ({ ...l })),
   reviews: {},   // { "2026-12-21": { good, change } }, the key is the Monday of the week
   lastBackup: null,
   habits: defaultHabits(),  // Settings → My habits
   plan: defaultPlan(),      // Settings → My day
   steps: {},     // { handstand: 2 } = 2 steps of the skill are done
+  listAdded: false, // Dilara's list from the brief was added (Settings)
   theme: 'light', // light, dark or auto (dark in the evening)
   face: 0,         // profile picture: 0 = none, 1–10 = a flower (9 and 10 are the lilies)
   icons: 'petals', // petals (blurry close-up flowers) or mix (soft colors)
@@ -132,6 +136,7 @@ export function tidy(saved) {
     habits,
     plan,
     steps: Object.fromEntries(Object.entries(isObject(saved.steps) ? saved.steps : {}).map(([k, v]) => [k, whole(v, 99)]).filter(([, v]) => v)),
+    listAdded: Boolean(saved.listAdded),
     theme: ['light', 'dark', 'auto'].includes(saved.theme) ? saved.theme : 'light',
     icons: saved.icons === 'mix' ? 'mix' : 'petals',
     face: whole(saved.face, 10),
@@ -172,6 +177,27 @@ export const find = (list, id) => state[list].find(x => x.id === id);
 
 export function remove(list, id) {
   state[list] = state[list].filter(x => x.id !== id);
+  return save();
+}
+
+// ---------- Dilara's list from the brief: video ideas and future goals ----------
+const missing = (list, saved) => {
+  const have = new Set(saved.map(x => x.title.trim().toLowerCase()));
+  return list.filter(x => !have.has(x.title.toLowerCase()));
+};
+// What is not in the app yet. null = nothing to offer
+export function myList() {
+  if (state.listAdded || !['dilara', 'дилара'].includes(state.name.toLowerCase())) return null;
+  const videos = missing(VIDEOS.map(newVideo), state.videos), later = missing(LATER, state.later);
+  return videos.length || later.length ? { videos, later } : null;
+}
+// Only adds. Nothing that is already in the app is changed.
+export function addMyList() {
+  const list = myList();
+  if (!list) return true;
+  state.videos.push(...list.videos.map(v => ({ ...v, id: newId() })));
+  state.later.push(...list.later.map(l => ({ ...l, id: newId() })));
+  state.listAdded = true;
   return save();
 }
 
