@@ -509,6 +509,10 @@ body:has(.sheet[open]) { overflow: hidden; }
 /* Laptop, and iPad on its side: the menu is on the left */
 @media (min-width: 1000px) and (min-height: 500px) {
   .app { padding-left: 232px; }
+  /* the headline is on one line */
+  .focus { display: flex; flex-wrap: wrap; margin: 28px 0 24px; }
+  .focus span:last-child { margin-left: 0; }
+  .focus span[data-text$="-"] + span { margin-left: -.24em; } /* Мало-помалу */
   main { max-width: 1180px; padding: calc(env(safe-area-inset-top) + 24px) 32px 48px; }
   .bar {
     left: 20px; top: calc(env(safe-area-inset-top) + 20px); bottom: 20px; transform: none; width: 212px; padding: 14px;
