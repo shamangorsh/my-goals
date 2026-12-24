@@ -8,6 +8,8 @@ const p = (n, one, few, many) => { // 1 день, 2 дня, 5 дней
   const a = Math.abs(n) % 100, b = a % 10;
   return a > 10 && a < 20 ? many : b === 1 ? one : b > 1 && b < 5 ? few : many;
 };
+const ofDays = n => `${n} ${p(n, 'дня', 'дней', 'дней')}`; // из 1 дня, из 3 дней
+const unit = (n, u) => `${n} ${u === 'reps' ? p(n, 'раз', 'раза', 'раз') : UNIT[u]}`; // 1 раз, 3 раза, 5 раз
 const days = n => `${n} ${p(n, 'день', 'дня', 'дней')}`;
 
 const WEEKDAYS = { Monday: 'Понедельник', Tuesday: 'Вторник', Wednesday: 'Среда', Thursday: 'Четверг', Friday: 'Пятница', Saturday: 'Суббота', Sunday: 'Воскресенье' };
@@ -172,10 +174,10 @@ const RULES = [
   [new RegExp(`^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), (\\d+) (${ANY_MONTH})$`), (_, d, n, m) => `${RU[d]}, ${n} ${MONTH_OF[month(m)]}`],
   [new RegExp(`^(${ANY_MONTH}) (\\d{4})$`), (_, m, y) => `${MONTH_NAME[month(m)]} ${y}`],
   [/^(\d+) of (\d+) done$/, (_, a, b) => `${a} из ${b} готово`],
-  [/^(\d+) of (\d+) gym days this week$/, (_, a, b) => `${a} из ${b} дней зала на этой неделе`],
+  [/^(\d+) of (\d+) gym days this week$/, (_, a, b) => `${a} из ${ofDays(b)} зала на этой неделе`],
   [/^(\d+) of (\d+) videos in 6 months$/, (_, a, b) => `${a} из ${b} видео за 6 месяцев`],
   [/^(\d+) of (\d+) in (\d{4})$/, (_, a, b, y) => `${a} из ${b} за ${y}`],
-  [/^(\d+) of (\d+) days?$/, (_, a, b) => `${a} из ${days(b)}`],
+  [/^(\d+) of (\d+) days?$/, (_, a, b) => `${a} из ${ofDays(b)}`],
   [/^(\d+) of (\d+)$/, (_, a, b) => `${a} из ${b}`],
   [/^(\d+) days? in a row 🔥$/, (_, n) => `${days(n)} подряд 🔥`],
   [/^(\d+) in a row 🔥$/, (_, n) => `${n} подряд 🔥`],
@@ -187,13 +189,14 @@ const RULES = [
   [/^Last sync: (.+)$/, (_, t) => `Последняя синхронизация: ${t}`],
   [/^Last try did not work: (.+)$/, (_, t) => `Последняя попытка не получилась: ${tr(t)}`],
   [/^(\d+) to go$/, (_, n) => `осталось ${n}`],
-  [/^Goal (\d+) (reps|sec)$/, (_, n, u) => `Цель ${n} ${UNIT[u]}`],
+  [/^Goal (\d+) (reps|sec)$/, (_, n, u) => `Цель ${unit(n, u)}`],
   [/^Goal (\d+)$/, (_, n) => `Цель ${n}`],
   [/^goal (\d+)$/, (_, n) => `цель ${n}`],
   [/^(\d+) now$/, (_, n) => `сейчас ${n}`],
   [/^Best, (reps|sec)$/, (_, u) => `Рекорд, ${UNIT[u]}`],
-  [/^(\d+) (reps|sec)$/, (_, n, u) => `${n} ${UNIT[u]}`],
-  [/^(.+): (\d+) (reps|sec)$/, (_, d, n, u) => `${tr(d)}: ${n} ${UNIT[u]}`],
+  [/^(\d+) (reps|sec)$/, (_, n, u) => unit(n, u)],
+  [/^(\d+) (reps|sec), your best$/, (_, n, u) => `${unit(n, u)}, твой рекорд`],
+  [/^(.+): (\d+) (reps|sec)$/, (_, d, n, u) => `${tr(d)}: ${unit(n, u)}`],
   [/^Step (\d+)$/, (_, n) => `Шаг ${n}`],
   [/^Show all (\d+)$/, (_, n) => `Показать все ${n}`],
   [/^(Change|New) (pull-ups|push-ups|handstand|l-sit) result$/, (_, a, s) => `${a === 'New' ? 'Новый результат' : 'Изменить результат'}: ${SKILL[s]}`],
@@ -258,7 +261,9 @@ function change(node) {
   if (node.nodeType === Node.TEXT_NODE) {
     if (node.parentElement?.closest('textarea, script, style, [translate=no]')) return;
     const text = node.nodeValue;
-    const now = tr(text);
+    // "reps, your best" stands after its number, and the number changes the word: 3 раза, 5 раз
+    const count = /^\s*reps, your best/.test(text) && node.previousSibling?.textContent;
+    const now = count ? tr(`${count} ${text.trim()}`).slice(count.length + 1) : tr(text);
     if (now !== text && now !== text.trim().replace(/\s+/g, ' ')) {
       node.nodeValue = text.match(/^\s*/)[0] + now + text.match(/\s*$/)[0];
     }
