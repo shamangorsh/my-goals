@@ -4,14 +4,13 @@ import { state, isDone, toggleHabit, setHabit } from './store.js';
 import { habits, isFree, isRest, dayCount, bestStreak } from './data.js';
 import { SKILLS, best } from './health.js';
 import { icon } from './art.js';
-import { esc, headline, track, plural, cols } from './ui.js';
+import { esc, headline, track, plural, cols, hours } from './ui.js';
 import { habitTiles, restButton, editReview } from './today.js';
 
 let month = null;   // "2026-12" (null = this month)
 let picked = null;  // day picked in the calendar
 
 const HALF_YEAR = 3 * 26; // 3 videos a week for 6 months
-const hours = min => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`);
 const studyMinutes = days => days.reduce((sum, d) => sum + Object.values(state.study[d] ?? {}).reduce((a, b) => a + b, 0), 0);
 
 function bigGoals(today) {

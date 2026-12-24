@@ -7,6 +7,9 @@ export const esc = x => String(x ?? '').replace(/[&<>"']/g, c => CODES[c]);
 
 export const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
+// 205 → "3 h 25 min"
+export const hours = min => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`);
+
 export const headline = (first, second) => `<h1 class="focus" aria-label="${first} ${second}">
   ${[first, second].map(l => `<span data-text="${l}" aria-hidden="true">${l}</span>`).join('')}</h1>`;
 
@@ -45,6 +48,10 @@ const control = {
       <button type="button" class="round small" data-step="-1" aria-label="Less">${icon('minus')}</button>
       <input type="number" inputmode="numeric" name="${f.name}" value="${f.value}" min="${f.min ?? 0}" max="${f.most ?? 9999}" step="1" required>
       <button type="button" class="round small" data-step="1" aria-label="More">${icon('plus')}</button></span>`,
+  // Hours and minutes in two boxes. The value is always in minutes.
+  duration: f => `<span class="duration">
+      <input type="number" inputmode="numeric" name="${f.name}-h" value="${Math.floor(f.value / 60)}" min="0" max="999" step="1" aria-label="Hours"><span>h</span>
+      <input type="number" inputmode="numeric" name="${f.name}-m" value="${f.value % 60}" min="0" max="9999" step="1" aria-label="Minutes"><span>min</span></span>`,
   choice: f => `<span class="choices">${f.options.map(o =>
       `<label><input type="radio" name="${f.name}" value="${o.id}" ${o.id === f.value ? 'checked' : ''}><span>${o.name}</span></label>`).join('')}</span>`,
   checks: f => `<span class="choices">${f.options.map(o =>
@@ -55,7 +62,7 @@ const row = f => f.type === 'check'
   ? `<label class="check"><input type="checkbox" name="${f.name}" ${f.value ? 'checked' : ''}><span>${f.label}</span></label>`
   : f.type === 'choice' || f.type === 'checks'
     ? `<fieldset class="field"><legend>${f.label}</legend>${control[f.type](f)}</fieldset>`
-    : `<div class="field"><label for="f-${f.name}">${f.label}</label>${control[f.type](f).replace(' name=', ` id="f-${f.name}" name=`)}</div>`;
+    : `<div class="field" ${f.when ? `data-when="${f.when.join('=')}"` : ''}><label for="f-${f.name}">${f.label}</label>${control[f.type](f).replace(' name=', ` id="f-${f.name}" name=`)}</div>`;
 
 // onSave gets the values and returns true (saved) or false (phone could not save)
 export function openSheet({ title, note, fields = [], button = 'Save', onSave, onDelete, message }) {
@@ -71,8 +78,20 @@ export function openSheet({ title, note, fields = [], button = 'Save', onSave, o
       <button type="submit" class="pill main">${button}</button>
     </div>
   </form>`;
+  showFields();
   sheet.showModal();
 }
+
+// A field with when: ['unit', 'pages'] shows only while "pages" is chosen in "unit"
+function showFields() {
+  for (const field of sheet.querySelectorAll('[data-when]')) {
+    const [name, value] = field.dataset.when.split('=');
+    field.hidden = sheet.querySelector(`[name="${name}"]:checked`)?.value !== value;
+    for (const input of field.querySelectorAll('input, button')) input.disabled = field.hidden;
+  }
+}
+sheet.addEventListener('change', showFields);
+
 export const sheetIsOpen = () => sheet.open;
 
 function finish(saved, message) {
@@ -119,8 +138,8 @@ sheet.addEventListener('submit', async event => {
   if (bad || empty) {
     const input = bad ?? form.elements[empty.name];
     const field = current.fields.find(f => f.name === input.name);
-    form.querySelector('.error').textContent = field.type === 'number'
-      ? `Please write a whole number from ${field.min ?? 0} to ${field.most ?? 9999}.`
+    form.querySelector('.error').textContent = !field || field.type === 'number'
+      ? `Please write a whole number from ${input.min} to ${input.max}.`
       : field.type === 'date' ? (field.maxDate ? 'Please choose a date, not in the future.' : 'Please choose a date.')
       : field.type === 'email' ? 'Please write a real email address.'
       : field.type === 'password' ? 'The password needs 8 letters or more.' : 'Please write something here first.';
@@ -130,6 +149,7 @@ sheet.addEventListener('submit', async event => {
     f.type === 'check' ? data.has(f.name)
     : f.type === 'checks' ? data.getAll(f.name)
     : f.type === 'number' ? Number(data.get(f.name))
+    : f.type === 'duration' ? Number(data.get(f.name + '-h')) * 60 + Number(data.get(f.name + '-m'))
     : f.type === 'password' ? String(data.get(f.name))
     : String(data.get(f.name) ?? '').trim()]));
   // onSave may need the internet: wait for it. It can answer { error: '...' } to keep the form open.

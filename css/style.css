@@ -357,6 +357,10 @@ textarea { resize: vertical; }
 .stepper .round { width: 52px; height: 52px; }
 .sheet .stepper input { text-align: center; font-size: 24px; font-weight: 700; -moz-appearance: textfield; }
 .stepper input::-webkit-inner-spin-button { display: none; }
+.duration { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 10px; }
+.duration span { color: var(--ink-soft); font-weight: 600; }
+.sheet .duration input { text-align: center; font-size: 24px; font-weight: 700; -moz-appearance: textfield; }
+.duration input::-webkit-inner-spin-button { display: none; }
 .choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .choices label { position: relative; }
 .choices input { position: absolute; opacity: 0; }

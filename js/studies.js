@@ -1,7 +1,7 @@
 import { now, addDays, weekOf, monthName, shortDate, monthOf } from './time.js';
 import { state, save, newId, find, remove, setHabit, isDone } from './store.js';
 import { icon, bigIcon } from './art.js';
-import { esc, headline, track, addButton, filters, openSheet, plural } from './ui.js';
+import { esc, headline, track, addButton, filters, openSheet, plural, hours } from './ui.js';
 
 export const LANGUAGES = [
   { id: 'japanese', name: 'Japanese', note: '30 minutes a day', goal: 30 },
@@ -52,12 +52,17 @@ function editMinutes(language) {
   });
 }
 
-// "120 of 400 pages" or "90 min listened". Empty when nothing is written yet.
-const bookProgress = b => (b.read || b.total) && b.status !== 'want'
-  ? (b.total ? `${b.read} of ${b.total} ${b.unit}` : `${b.read} ${b.unit === 'min' ? 'min listened' : 'pages read'}`) : '';
+// "120 of 400 pages" or "3 h 25 min listened". Empty when nothing is written yet.
+function bookProgress(b) {
+  if (!(b.read || b.total) || b.status === 'want') return '';
+  if (b.unit === 'min') return b.total ? `${hours(b.read)} of ${hours(b.total)}` : `${hours(b.read)} listened`;
+  return b.total ? `${b.read} of ${b.total} pages` : `${b.read} pages read`;
+}
 
 function editBook(book) {
   const t = now();
+  const inUnit = (unit, value) => ((book?.unit ?? 'pages') === unit ? value ?? 0 : 0);
+  const all = 'How much is in the whole book (0 = I do not know)';
   openSheet({
     title: book ? 'Change book' : 'New book', message: book ? 'Saved' : 'Book added',
     fields: [
@@ -65,14 +70,17 @@ function editBook(book) {
       { type: 'text', name: 'author', label: 'Author', value: book?.author },
       { type: 'choice', name: 'status', label: 'Where is it?', value: book?.status ?? 'want', options: SHELVES },
       ...(book?.status === 'done' ? [{ type: 'date', name: 'doneOn', label: 'Finished on', value: book.doneOn ?? t.key, maxDate: t.key }] : []),
-      { type: 'choice', name: 'unit', label: 'I count in', value: book?.unit ?? 'pages', options: [{ id: 'pages', name: 'Pages' }, { id: 'min', name: 'Minutes (audiobook)' }] },
-      { type: 'number', name: 'read', label: 'How much is done', value: book?.read ?? 0, most: 99999 },
-      { type: 'number', name: 'total', label: 'How much is in the whole book (0 = I do not know)', value: book?.total ?? 0, most: 99999 },
+      { type: 'choice', name: 'unit', label: 'I count in', value: book?.unit ?? 'pages', options: [{ id: 'pages', name: 'Pages' }, { id: 'min', name: 'Hours (audiobook)' }] },
+      { type: 'number', name: 'read', label: 'How much is done', value: inUnit('pages', book?.read), most: 99999, when: ['unit', 'pages'] },
+      { type: 'number', name: 'total', label: all, value: inUnit('pages', book?.total), most: 99999, when: ['unit', 'pages'] },
+      { type: 'duration', name: 'heard', label: 'How much is done', value: inUnit('min', book?.read), when: ['unit', 'min'] },
+      { type: 'duration', name: 'long', label: all, value: inUnit('min', book?.total), when: ['unit', 'min'] },
       { type: 'choice', name: 'rating', label: 'How was it?', value: String(book?.rating ?? 0), options: [{ id: '0', name: 'No mark' }, ...[1, 2, 3, 4, 5].map(n => ({ id: String(n), name: String(n) }))] },
       { type: 'area', name: 'review', label: 'My review', value: book?.review, placeholder: 'What did you like? Who should read it?' },
       { type: 'area', name: 'note', label: 'Notes', value: book?.note, placeholder: 'Ideas, quotes, what you felt...' },
     ],
-    onSave({ title, author, status, doneOn, rating, note, review, unit, read, total }) {
+    onSave({ title, author, status, doneOn, rating, note, review, unit, heard, long, ...pages }) {
+      const [read, total] = unit === 'min' ? [heard, long] : [pages.read, pages.total];
       if (total && read > total) return { error: 'The done part is bigger than the whole book.' };
       const b = book ? find('books', book.id) : { id: newId(), doneOn: null };
       Object.assign(b, { title, author, status, note, review, unit, read, total, rating: Number(rating), doneOn: status === 'done' ? doneOn ?? b.doneOn ?? t.key : null });
