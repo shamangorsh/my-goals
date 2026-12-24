@@ -109,7 +109,7 @@ export const studies = {
     const list = state.books.filter(b => b.status === shelf);
     return `<header class="top"><span class="chip"><i></i>${total ? `${total} min of languages today` : 'No study time yet today'}</span></header>
     ${headline('Little', 'by little')}
-    <section class="panel">
+    <div class="cols"><div class="col"><section class="panel">
       <div class="block-head"><h2>Languages</h2><span>Today</span></div>
       ${LANGUAGES.map(l => {
         const today = minutes(t.key, l.id);
@@ -123,8 +123,8 @@ export const studies = {
           <small class="language-end"><span>${today}${l.goal ? ` of ${l.goal}` : ''} min today</span><span>${sum} min this week</span></small></div>`;
       }).join('')}
       <p class="muted">In ${monthName(t.key)}: ${LANGUAGES.map(l => `${l.name} ${monthMinutes(l.id, t.key)} min`).join(', ')}</p>
-    </section>
-    <section class="block">
+    </section></div>
+    <div class="col"><section class="block">
       <div class="block-head center"><h2>Books</h2><span>${books} done in ${monthName(t.key)}, goal 1–2</span>${addButton('new-book', 'Add a book')}</div>
       ${filters(SHELVES.map(s => ({ ...s, count: state.books.filter(b => b.status === s.id).length })), shelf)}
       ${list.length ? `<ul class="list">${list.map(b => `<li><button class="row" data-do="book" data-id="${esc(b.id)}" data-key="b-${esc(b.id)}">
@@ -142,7 +142,7 @@ export const studies = {
           <span class="what"><b>${esc(c.title)}</b><small>${plural(c.watched, 'video')} watched</small></span></button>
           <button class="next" data-do="watched" data-id="${esc(c.id)}" data-key="w-${esc(c.id)}" aria-label="One more video watched: ${esc(c.title)}">${icon('plus')}1 video</button></li>`).join('')}</ul>`
         : '<p class="nothing">Add your first topic.</p>'}
-    </section>`;
+    </section></div></div>`;
   },
 
   act(button) {

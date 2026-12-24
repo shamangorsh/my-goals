@@ -242,7 +242,7 @@ main {
 .block-head.center { gap: 10px; }
 .wide { width: 100%; margin-top: 14px; cursor: pointer; }
 .link { min-height: 36px; padding: 0 6px; color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: underline; text-decoration-color: var(--lilac); text-underline-offset: 4px; }
-.link.center { display: block; margin: 8px auto 0; }
+.link.center { display: block; margin: 8px auto 0; text-align: center; }
 .nothing { padding: 26px; border-radius: 28px; background: var(--glass); color: var(--ink-soft); text-align: center; }
 .muted { color: var(--ink-soft); font-size: 13.5px; }
 
@@ -458,6 +458,86 @@ body:has(.sheet[open]) { overflow: hidden; }
   .language-main { gap: 8px; }
   .language-main .big-icon { width: 36px; }
   .language .next { padding: 0 10px; }
+}
+
+/* ---------- iPad and laptop ---------- */
+.cols, .col { display: contents; } /* phone: no columns */
+.bar .wide-only { display: none; }
+
+/* iPad, and a laptop with a small window: two columns. (A phone on its side is too low for this, so it keeps the phone look.) */
+@media (min-width: 700px) and (min-height: 500px) {
+  .app { max-width: none; }
+  main { max-width: 1000px; margin: 0 auto; padding-left: 28px; padding-right: 28px; }
+  .sky { height: 900px; }
+  :root { --page: url(../img/wide-today.webp); }
+  :root[data-tab=health] { --page: url(../img/wide-health.webp); }
+  :root[data-tab=blog] { --page: url(../img/wide-blog.webp); }
+  :root[data-tab=studies] { --page: url(../img/wide-studies.webp); }
+  :root:is([data-tab=later], [data-tab=settings], [data-tab=progress]) { --page: url(../img/wide-later.webp); }
+  .focus { font-size: 62px; margin: 34px 0 30px; }
+  .focus span:last-child { margin-left: 90px; }
+  .focus span::before { filter: blur(7px); }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .cols > .col { display: block; min-width: 0; }
+  .cols > .col > :first-child, .cols > .col > .col:first-child > :first-child { margin-top: 0; }
+  .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .photo-grid .photo { min-height: 270px; }
+  .goal { padding: 12px 10px; }
+  .goal-unit { white-space: normal; }
+  /* titles that are now on the flower */
+  .cols > .col > .block:first-child > .block-head :is(h2, span), .cols > .col > .col:first-child > .block:first-child > .block-head :is(h2, span) { color: #fff; text-shadow: 0 1px 14px rgb(60 40 90 / .4); }
+
+  /* lower titles and links can be on the flower too: a glass background keeps them easy to read */
+  .cols > .col > .block:not(:first-child) > .block-head, .cols > .col > .col:not(:first-child) > .block > .block-head { min-height: 46px; margin: 0 0 10px; padding: 4px 18px; align-items: center; background: var(--glass); border-radius: 99px; }
+  .cols .block > .block-head.center:has(.round) { padding-right: 4px; }
+  .cols > .col > .block:first-child > .block-head.center, .cols > .col > .col:first-child > .block:first-child > .block-head.center { padding-right: 0; }
+  .cols > .col > .block:not(:first-child) > .on-photo h2 { color: var(--ink); text-shadow: none; }
+  .cols .row-links { margin: 0 0 12px; }
+  .cols .row-links .link { padding: 0 14px; border-radius: 99px; background: var(--glass); }
+
+  /* forms open in the middle of the screen */
+  .sheet { width: 480px; margin: auto; border-radius: 34px; }
+  .sheet form { padding: 26px 26px 24px; }
+  .bar { width: 480px; }
+}
+
+/* Laptop, and iPad on its side: the menu is on the left */
+@media (min-width: 1000px) and (min-height: 500px) {
+  .app { padding-left: 232px; }
+  main { max-width: 1180px; padding: calc(env(safe-area-inset-top) + 24px) 32px 48px; }
+  .bar {
+    left: 20px; top: calc(env(safe-area-inset-top) + 20px); bottom: 20px; transform: none; width: 212px; padding: 14px;
+    display: flex; flex-direction: column; gap: 6px; border-radius: 32px;
+  }
+  .bar a, .bar .wide-only { display: flex; flex-direction: row; justify-content: flex-start; gap: 12px; height: 48px; padding: 0 16px; font-size: 15px; }
+  .bar .brand { height: 56px; margin-bottom: 10px; padding: 0 6px; color: var(--ink); font-size: 18px; font-weight: 700; letter-spacing: -.03em; }
+  .brand img { width: 44px; height: 44px; border-radius: 13px; }
+  .bar .last { margin-top: auto; }
+  .toast { left: calc(50% + 116px); bottom: 32px; }
+  .side { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+  .side .cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); align-items: start; }
+  .photo-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+}
+
+/* Wide laptop: three columns on Today and Settings */
+@media (min-width: 1320px) and (min-height: 500px) {
+  main { max-width: 1400px; }
+  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .three > .col:has(> .col) { display: contents; }
+  .three > .col > .col { display: block; min-width: 0; }
+  .three > .col > .col > :first-child { margin-top: 0; }
+  .three.cols > .col > .col > .block:first-child:first-child > .block-head { min-height: 0; margin: 0 6px 12px; padding: 0; background: none; border-radius: 0; }
+  .three > .col > .col > .block:first-child > .block-head :is(h2, span) { color: #fff; text-shadow: 0 1px 14px rgb(60 40 90 / .4); }
+}
+
+/* A mouse: things react when you point at them */
+@media (hover: hover) and (pointer: fine) {
+  .tile, .video, .bar a, .next, .round, .pill, .filters button, .list .row { transition: transform .15s, filter .15s, background .15s; }
+  button.tile:hover, .round:hover:enabled, .pill:hover:enabled, .next:hover { transform: translateY(-2px); }
+  .bar a:not([aria-current], .brand):hover { background: var(--fill); }
+  .filters button:not([aria-pressed=true]):hover, .choices label:hover span { filter: brightness(1.04); }
+  .list .row:hover b, .video-main:hover b { text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

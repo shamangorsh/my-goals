@@ -101,7 +101,7 @@ export const blog = {
       || (a.planDate ?? far).localeCompare(b.planDate ?? far));
     return `<header class="top"><span class="chip"><i></i>TikTok, Shorts, VK Clips</span></header>
     ${headline('Film it,', 'post it')}
-    <div class="tiles">
+    <div class="cols side"><div class="col"><div class="tiles">
       <div class="tile"><span class="tile-value"><b>${c.week}</b> / 3</span>
         <span class="tile-name">This week</span><span class="tile-note">${c.week >= 3 ? 'Goal reached! 🎉' : 'videos posted'}</span>${track(c.week, 3)}</div>
       ${c.filmed < FIRST_POST && !c.posted
@@ -110,14 +110,14 @@ export const blog = {
         : `<div class="tile"><span class="tile-value"><b>${c.posted}</b> / ${HALF_YEAR}</span>
           <span class="tile-name">All posted</span><span class="tile-note">goal for 6 months</span>${track(c.posted, HALF_YEAR)}</div>`}
     </div>
-    ${toFilm(now().key)}
-    <section class="block">
+    ${toFilm(now().key)}</div>
+    <div class="col"><section class="block">
       <div class="block-head center on-photo"><h2>Videos</h2>${addButton('new', 'Add a video idea')}</div>
       ${filters([{ id: 'all', name: 'All', count: state.videos.length }, ...STATUSES.map((name, i) => ({ id: String(i), name, count: c.byStatus[i] }))], filter)}
       <input class="search" type="search" data-key="search" value="${esc(query)}" placeholder="Search in videos" aria-label="Search in videos" autocomplete="off" enterkeyhint="search">
       ${list.length ? `<ul class="cards">${list.map(card).join('')}</ul>` : '<p class="nothing">Nothing here yet.</p>'}
       <p class="nothing" id="no-match" ${list.length && !list.some(matches) ? '' : 'hidden'}>No video with these words.</p>
-    </section>`;
+    </section></div></div>`;
   },
 
   act(button) {

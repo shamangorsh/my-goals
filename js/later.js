@@ -37,7 +37,7 @@ export const later = {
     ${headline('Not now,', 'but later')}
     <section class="block first">
       <div class="block-head center on-photo"><h2>Ideas</h2>${addButton('new', 'Add an idea')}</div>
-      ${state.later.length ? `<div class="tiles">${state.later.map((l, i) => `
+      ${state.later.length ? `<div class="tiles photo-grid">${state.later.map((l, i) => `
         <button class="tile photo" data-do="edit" data-id="${esc(l.id)}" data-key="l-${esc(l.id)}" style="background-image:url(img/page-${PHOTOS[i % PHOTOS.length]}.webp)">
           <span class="photo-top">${bigIcon(l.icon)}${l.habit && habit(l.habit) ? '<span class="tag live">Habit</span>' : l.started ? '<span class="tag live">Started</span>' : ''}</span>
           <span class="photo-text"><span class="tile-name">${esc(l.title)}</span><span class="tile-note">${esc(l.note) || 'Tap to add notes'}</span></span>

@@ -4,7 +4,7 @@ import { state, isDone, toggleHabit, setHabit } from './store.js';
 import { habits, isFree, isRest, dayCount, bestStreak } from './data.js';
 import { SKILLS, best } from './health.js';
 import { icon } from './art.js';
-import { esc, headline, track, plural } from './ui.js';
+import { esc, headline, track, plural, cols } from './ui.js';
 import { habitTiles, restButton, editReview } from './today.js';
 
 let month = null;   // "2026-12" (null = this month)
@@ -105,10 +105,7 @@ export const progress = {
     month ??= monthOf(t.key);
     return `<header class="top"><a class="chip" href="#today" data-key="back">${icon('left')}Today</a></header>
       ${headline('Step', 'by step')}
-      ${bigGoals(t.key)}
-      ${calendar(t.key)}
-      ${summary(t.key)}
-      ${reviews(t.key)}`;
+      ${cols('', bigGoals(t.key) + calendar(t.key), summary(t.key) + reviews(t.key))}`;
   },
 
   act(button) {

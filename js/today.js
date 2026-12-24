@@ -3,7 +3,7 @@ import { state, save, isDone, toggleHabit, setHabit } from './store.js';
 import { habits, isFree, isRest, dayCount, streak, bestStreak, scheduleFor, position, weekGoals } from './data.js';
 import { icon, bigIcon } from './art.js';
 import { picture } from './flowers.js';
-import { esc, headline, openSheet, plural } from './ui.js';
+import { esc, headline, openSheet, plural, cols, group } from './ui.js';
 import { editName } from './settings.js';
 import { account } from './sync.js';
 
@@ -185,11 +185,7 @@ export const today = {
       ${state.name ? '' : '<button class="chip note-chip" data-do="name" data-key="name"><i></i>Hello! What is your name? <b>Tell me</b></button>'}
       ${backupNote(v.t.key)}
       ${headline(...lines)}
-      ${goals(v.t.key)}
-      ${stack(v)}
-      ${habitBlock(v)}
-      ${schedule(v)}
-      ${review(v)}`;
+      ${cols('three', group(goals(v.t.key) + stack(v), habitBlock(v)), schedule(v) + review(v))}`;
   },
 
   // Returns false when the data could not be saved

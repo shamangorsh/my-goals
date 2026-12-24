@@ -5,7 +5,7 @@ const FILES = [
   './', 'css/style.css', 'manifest.webmanifest',
   ...['app', 'art', 'blog', 'config', 'data', 'defaults', 'flowers', 'health', 'i18n', 'later', 'progress', 'settings', 'store', 'studies', 'sync', 'time', 'today', 'ui'].map(x => `js/${x}.js`),
   ...['latin', 'latin-ext', 'cyrillic', 'vietnamese'].map(x => `fonts/manrope-${x}.woff2`),
-  ...['today', 'health', 'blog', 'studies', 'later'].map(x => `img/page-${x}.webp`),
+  ...['today', 'health', 'blog', 'studies', 'later'].flatMap(x => [`img/page-${x}.webp`, `img/wide-${x}.webp`]),
   ...['pansy', 'poppy', 'ranunculus', 'sweetpea', 'iris', 'cosmos', 'columbine', 'magnolia'].map(x => `img/bloom-${x}.webp`),
   ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap(x => [`img/petal-${x}.webp`, `img/face-${x}.webp`]), 'img/face-9.webp', 'img/face-10.webp',
   ...[180, 192, 512].map(x => `img/icon-${x}.png`),

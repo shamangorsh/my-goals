@@ -67,9 +67,9 @@ export function editName() {
 function askWhich() {
   openSheet({
     title: 'Which data do you want?',
-    note: 'This phone has data, and your account has data too. One of them will replace the other.',
+    note: 'This device has data, and your account has data too. One of them will replace the other.',
     button: 'Choose',
-    fields: [{ type: 'choice', name: 'keep', label: 'Keep', value: 'account', options: [{ id: 'account', name: 'The data in my account' }, { id: 'phone', name: 'The data on this phone' }] }],
+    fields: [{ type: 'choice', name: 'keep', label: 'Keep', value: 'account', options: [{ id: 'account', name: 'The data in my account' }, { id: 'phone', name: 'The data on this device' }] }],
     async onSave({ keep }) {
       const result = await choose(keep === 'account');
       return result.error ? result : 'Done. Your data is in sync now.';
@@ -80,7 +80,7 @@ function askWhich() {
 function openAccount(fresh) {
   openSheet({
     title: fresh ? 'Create my account' : 'Log in',
-    note: fresh ? 'Your marks will be saved in your account, so you can use them on any phone. Only you can see them.' : '',
+    note: fresh ? 'Your marks will be saved in your account, so you can use them on any device. Only you can see them.' : '',
     button: fresh ? 'Create account' : 'Log in',
     fields: [
       { type: 'email', name: 'email', label: 'Email' },
@@ -99,7 +99,7 @@ function openAccount(fresh) {
 function removeOnline() {
   openSheet({
     title: 'Delete my online data?',
-    note: 'The copy in your account will be deleted, and you will be logged out. The data on this phone stays.',
+    note: 'The copy in your account will be deleted, and you will be logged out. The data on this device stays.',
     button: 'Delete online data',
     async onSave() {
       const result = await deleteOnline();
@@ -231,10 +231,10 @@ export const settings = {
     const reminders = remindItems().length;
     return `<header class="top"><a class="chip" href="#today" data-key="back">${icon('left')}Today</a></header>
     ${headline('Make it', 'yours')}
-    ${accountPanel()}
+    <div class="cols three right"><div class="col">${accountPanel()}
     <section class="panel">
       <h2>Backup</h2>
-      <p>${account() ? 'Your data is also in your account. A backup file is one more safe copy.' : 'Your data lives only on this phone. Save a backup file once a week, so you never lose it.'}</p>
+      <p>${account() ? 'Your data is also in your account. A backup file is one more safe copy.' : 'Your data lives only on this device. Save a backup file once a week, so you never lose it.'}</p>
       <p class="muted">${state.lastBackup ? `Last backup: ${shortDate(state.lastBackup)}` : 'No backup yet'}</p>
       <button class="pill main wide" data-do="export" data-key="export">${icon('up')}Save a backup</button>
       <label class="pill wide" for="import">${icon('down')}Open a backup<input class="hide" type="file" id="import" data-key="import" accept=".json,application/json"></label>
@@ -257,13 +257,13 @@ export const settings = {
       <div class="choices look">${[['mix', 'Soft colors'], ['petals', 'Flower petals']].map(([id, name]) => `<button data-do="icons" data-id="${id}" data-key="icons-${id}" aria-pressed="${state.icons === id}">${name}</button>`).join('')}</div>
       <h2 class="second">Language</h2>
       <div class="choices look">${[['en', 'English'], ['ru', 'Русский']].map(([id, name]) => `<button data-do="lang" data-id="${id}" data-key="lang-${id}" aria-pressed="${state.lang === id}" lang="${id}" translate="no">${name}</button>`).join('')}</div>
-    </section>
-    <section class="block">
+    </section></div>
+    <div class="col"><div class="col"><section class="block">
       <div class="block-head center"><h2>My habits</h2>${addButton('new-habit', 'Add a habit')}</div>
       <ul class="list">${state.habits.map(h => `<li class="${h.off ? 'is-locked' : ''}"><button class="row" data-do="habit" data-id="${esc(h.id)}" data-key="h-${esc(h.id)}">
         ${bigIcon(h.icon || h.id)}<span class="what"><b>${esc(h.name)}</b><small>${h.off ? 'Hidden' : dueText(h)}</small></span>${icon('more')}</button></li>`).join('')}</ul>
-    </section>
-    ${dayPlan()}
+    </section></div>
+    <div class="col">${dayPlan()}
     <section class="panel">
       <h2>Reminders</h2>
       <p>The app cannot send notifications. But your iPhone Calendar can: save this file, open it, and tap <b>Add All</b>.</p>
@@ -273,9 +273,9 @@ export const settings = {
     </section>
     ${onHomeScreen() ? '' : `<section class="panel">
       <h2>Put it on your home screen</h2>
-      <ol class="how"><li>Open this page in <b>Safari</b> on your iPhone.</li><li>Tap the <b>Share</b> button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
+      <ol class="how"><li>Open this page in <b>Safari</b> on your iPhone or iPad.</li><li>Tap the <b>Share</b> button.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>
       <p class="muted">The home screen app and Safari keep separate data. Start using the home screen app, and move old data with a backup file.</p>
-    </section>`}`;
+    </section>`}</div></div></div>`;
   },
 
   act(button) {
@@ -292,7 +292,7 @@ export const settings = {
     if (action === 'signup') openAccount(true);
     if (action === 'login') openAccount(false);
     if (action === 'delete-online') removeOnline();
-    if (action === 'logout') { logOut(); return 'You are logged out. Your data stays on this phone.'; }
+    if (action === 'logout') { logOut(); return 'You are logged out. Your data stays on this device.'; }
     if (action === 'sync') sync().then(ok => changed(true, ok ? 'Everything is in sync' : 'Sync did not work. Is the internet on?'));
     if (action === 'new-habit') editHabit();
     if (action === 'habit') editHabit(habit(id));

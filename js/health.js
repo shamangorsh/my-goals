@@ -144,7 +144,7 @@ export const health = {
     const gymNames = gym?.due.map(d => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d]).join(', ') ?? '';
     return `<header class="top"><span class="chip"><i></i>${gymDays.length} of ${gymGoal} gym days this week</span></header>
     ${headline('A little', 'stronger')}
-    <div class="tiles">
+    <div class="cols"><div class="col"><div class="tiles">
       ${SKILLS.map(s => `<button class="tile ${s.id === chosen ? 'is-chosen' : ''}" data-do="skill" data-id="${s.id}" data-key="skill-${s.id}" aria-pressed="${s.id === chosen}">
         <span class="tile-top">${bigIcon(s.id)}<span class="tile-value">${best(s) || '–'}</span></span>
         <span class="tile-name">${s.name}</span>
@@ -156,8 +156,8 @@ export const health = {
       ${goal ? track(top, goal) : ''}
       ${chart(skill)}
       <button class="pill main wide" data-do="add" data-key="add">${icon('plus')}Add result</button>
-    </section>
-    <section class="block">
+    </section></div>
+    <div class="col"><section class="block">
       <div class="block-head"><h2>Gym this week</h2><span>${inRow ? `${plural(inRow, 'day')} in a row 🔥` : gymNames}</span></div>
       <div class="week">${weekOf(t.key).map(d => {
         const on = isDone(d, 'gym');
@@ -172,7 +172,7 @@ export const health = {
         ${r.value === top ? '<span class="tag live">Best</span>' : ''}${icon('more')}</button></li>`).join('')}</ul>
       ${list.length > 5 ? `<button class="link center" data-do="all" data-key="all">${allResults ? 'Show less' : `Show all ${list.length}`}</button>` : ''}
     </section>` : ''}
-    ${steps(skill)}`;
+    ${steps(skill)}</div></div>`;
   },
 
   act(button) {

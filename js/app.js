@@ -47,8 +47,10 @@ function draw() {
   document.querySelector('meta[name=theme-color]').content =
     getComputedStyle(document.documentElement).getPropertyValue('--top').trim();
   page.innerHTML = tab.page.render();
-  bar.innerHTML = TABS.map(x => `
-    <a href="#${x.id}" data-key="tab-${x.id}" ${x === tab ? 'aria-current="page"' : ''}>${icon(x.id)}<span>${x.label}</span></a>`).join('');
+  // The name on top and Settings at the bottom show only in the side menu on big screens
+  bar.innerHTML = `<a class="brand wide-only" href="#today" data-key="brand"><img src="img/icon-192.png" alt="">My Goals</a>` + TABS.map(x => `
+    <a href="#${x.id}" data-key="tab-${x.id}" ${x === tab ? 'aria-current="page"' : ''}>${icon(x.id)}<span>${x.label}</span></a>`).join('')
+    + `<a class="wide-only last" href="#settings" data-key="tab-settings" ${tab.id === 'settings' ? 'aria-current="page"' : ''}>${icon('settings')}<span>Settings</span></a>`;
   showLanguage();
   if (scrolled) page.querySelector('[data-keep]')?.scrollTo(scrolled, 0);
   if (focused) document.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
@@ -64,7 +66,7 @@ function say(text) {
 
 // "saved" can be false (the phone could not save), true, or a text to show
 function report(saved, message) {
-  if (!saved) say('Your phone did not save this. Is private mode on?');
+  if (!saved) say('Your device did not save this. Is private mode on?');
   else if (message ?? typeof saved === 'string') say(message ?? saved);
 }
 

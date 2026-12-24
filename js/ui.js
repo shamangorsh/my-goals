@@ -10,6 +10,10 @@ export const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many
 export const headline = (first, second) => `<h1 class="focus" aria-label="${first} ${second}">
   ${[first, second].map(l => `<span data-text="${l}" aria-hidden="true">${l}</span>`).join('')}</h1>`;
 
+// Columns for iPad and laptop. On a phone they are invisible: everything stays in one line, in the same order.
+export const cols = (kind, ...parts) => `<div class="cols ${kind}">${parts.map(x => `<div class="col">${x}</div>`).join('')}</div>`;
+export const group = (...parts) => parts.map(x => `<div class="col">${x}</div>`).join('');
+
 export const track = (value, goal) => `<span class="track"><i style="width:${goal ? Math.min(100, value / goal * 100) : 0}%"></i></span>`;
 
 export const addButton = (action, label) =>
