@@ -1,7 +1,7 @@
 import { now } from './time.js';
 import { icon } from './art.js';
 import { sheetIsOpen } from './ui.js';
-import { today } from './today.js';
+import { today, dateText, facePicture } from './today.js';
 import { health, readChart } from './health.js';
 import { blog } from './blog.js';
 import { studies } from './studies.js';
@@ -47,8 +47,9 @@ function draw() {
   document.querySelector('meta[name=theme-color]').content =
     getComputedStyle(document.documentElement).getPropertyValue('--top').trim();
   page.innerHTML = tab.page.render();
-  // The name on top and Settings at the bottom show only in the side menu on big screens
-  bar.innerHTML = `<a class="brand wide-only" href="#today" data-key="brand"><img src="img/icon-192.png" alt="">My Goals</a>` + TABS.map(x => `
+  // The name, the date with the time, and Settings at the bottom show only in the side menu on big screens
+  bar.innerHTML = `<a class="brand wide-only" href="#today" data-key="brand"><img src="img/icon-192.png" alt="">My Goals</a>
+    <a class="who wide-only" href="#settings" data-key="who"><span class="who-face">${facePicture()}</span><span><b>${dateText(t.key)}</b><small>${t.clock}</small></span></a>` + TABS.map(x => `
     <a href="#${x.id}" data-key="tab-${x.id}" ${x === tab ? 'aria-current="page"' : ''}>${icon(x.id)}<span>${x.label}</span></a>`).join('')
     + `<a class="wide-only last" href="#settings" data-key="tab-settings" ${tab.id === 'settings' ? 'aria-current="page"' : ''}>${icon('settings')}<span>Settings</span></a>`;
   showLanguage();

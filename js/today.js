@@ -172,15 +172,19 @@ export function editReview(monday = weekOf(now().key)[0]) {
   });
 }
 
+// Also used in the side menu on big screens
+export const dateText = key => `${dayName(key).slice(0, 3)}, ${shortDate(key).split(' ')[0]} ${monthName(key)}`;
+export const facePicture = () => state.face ? `<img class="face" src="img/face-${state.face}.webp" alt="">` : icon('settings');
+
 export const today = {
   render() {
     const v = view();
     const lines = greeting(v.t.hour);
     return `
       <header class="top">
-        <span class="chip"><i></i>${dayName(v.t.key).slice(0, 3)}, ${shortDate(v.t.key).split(' ')[0]} ${monthName(v.t.key)}</span>
+        <span class="chip"><i></i>${dateText(v.t.key)}</span>
         <span class="chip clock">${v.t.clock}</span>
-        <a class="round small${state.face ? ' has-face' : ''}" href="#settings" data-key="settings" aria-label="Settings and backup">${state.face ? `<img class="face" src="img/face-${state.face}.webp" alt="">` : icon('settings')}</a>
+        <a class="round small${state.face ? ' has-face' : ''}" href="#settings" data-key="settings" aria-label="Settings and backup">${facePicture()}</a>
       </header>
       ${state.name ? '' : '<button class="chip note-chip" data-do="name" data-key="name"><i></i>Hello! What is your name? <b>Tell me</b></button>'}
       ${backupNote(v.t.key)}
