@@ -43,7 +43,11 @@ const RU = {
   'Hello! What is your name?': 'Привет! Как тебя зовут?', 'Tell me': 'Сказать',
   'No backup yet.': 'Копии ещё нет.', 'Save one': 'Сохранить',
   Languages: 'Языки', Gym: 'Спортзал', 'videos this week': 'видео за неделю', 'days this week': 'дней за неделю',
-  'My month and big goals': 'Мой месяц и большие цели',
+  // ----- the schedule page
+  Schedule: 'Расписание', 'See my week and month': 'Посмотреть неделю и месяц', Day: 'День', 'by day': 'за днём', Week: 'Неделя', Month: 'Месяц',
+  'All habits': 'Все привычки', 'Whole day': 'Весь день', 'Week before': 'Неделя раньше', 'Week after': 'Неделя позже', 'Film this video': 'Снять это видео',
+  '"Any time" means that this habit has no time in your plan yet.': '«В любое время» значит, что у этой привычки ещё нет времени в плане.', 'Add a time in Settings': 'Добавить время в Настройках',
+  'My month and goals': 'Мой месяц и цели',
   'Mark as done': 'Отметить', 'Go back': 'Вернуться', 'Any time': 'В любое время',
   'Daily habits': 'Привычки дня', 'Make it a rest day': 'Сделать днём отдыха', 'Rest day is on 🌿 Turn off': 'День отдыха 🌿 Выключить',
   'Past days': 'Прошлые дни', 'Rest day': 'День отдыха', 'Free day': 'Свободный день', 'Start today': 'Начни сегодня',

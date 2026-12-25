@@ -223,6 +223,7 @@ function dayPlan() {
       : '<p class="nothing">Nothing is planned for these days.</p>'}
     <p class="muted on-page">Gym days are the days of your Gym habit: ${dueText(habit('gym') ?? { due: [] })}.</p>
     <p class="muted on-page">From Monday to Friday, an activity is hidden on the free days of its habit.</p>
+    <a class="chip more" href="#schedule" data-key="schedule">See my week and month${icon('more')}</a>
   </section>`;
 }
 

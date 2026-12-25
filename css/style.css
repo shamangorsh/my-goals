@@ -64,6 +64,7 @@
 :root[data-tab=studies]  { --top: #c8b5d6; --page: url(../img/page-studies.webp); }
 :root[data-tab=later],
 :root[data-tab=settings],
+:root[data-tab=schedule],
 :root[data-tab=progress] { --top: #7f89b1; --page: url(../img/page-later.webp); }
 :root[data-theme=dark] { --top: #4a3856; }
 
@@ -397,6 +398,8 @@ body:has(.sheet[open]) { overflow: hidden; }
 
 /* ---------- New parts: month page, search, small links ---------- */
 .chip.more { display: flex; width: max-content; margin: 10px auto 0; height: 34px; font-size: 13px; font-weight: 600; color: inherit; text-decoration: none; }
+.more-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+.more-links .chip.more { margin: 0; }
 .chip.more .icon { width: 14px; height: 14px; margin-right: -4px; }
 .note-chip { display: flex; flex-wrap: wrap; column-gap: 6px; margin-top: 10px; width: max-content; max-width: 100%; height: auto; min-height: 38px; padding-block: 8px; white-space: normal; color: inherit; text-decoration: none; text-align: left; }
 .note-chip b { text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 4px; }
@@ -464,6 +467,38 @@ body:has(.sheet[open]) { overflow: hidden; }
   .language .next { padding: 0 10px; }
 }
 
+/* ---------- Schedule: week and month ---------- */
+.switch { display: flex; gap: 4px; width: max-content; margin-bottom: 12px; padding: 4px; border-radius: 99px; background: var(--glass); }
+.switch button { height: 40px; padding: 0 22px; border-radius: 99px; font-size: 15px; font-weight: 600; }
+.switch [aria-pressed=true] { background: var(--button); box-shadow: var(--shadow-small); }
+.on-flower { margin-top: 20px; }
+.block .on-flower h2 { color: #fff; text-shadow: 0 1px 14px rgb(60 40 90 / .4); }
+.agenda { display: grid; gap: 10px; }
+.agenda > section { padding: 16px 18px; border-radius: 28px; background: var(--paper); box-shadow: var(--shadow); }
+.agenda .is-today { background: var(--now); }
+.agenda h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.agenda h3 small { color: var(--ink-soft); font-size: 13px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+:is(.agenda, .agenda-day) ul { list-style: none; margin: 6px 0 0; padding: 0; }
+:is(.agenda, .agenda-day) li { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; }
+:is(.agenda, .agenda-day) .when { width: 104px; font-size: 13.5px; }
+:is(.agenda, .agenda-day) .what b { font-size: 15px; }
+:is(.agenda, .agenda-day) .what small { display: block; }
+:is(.agenda, .agenda-day) .ok { align-self: center; }
+.planner { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 12px 8px; border-radius: 28px; background: var(--paper); box-shadow: var(--shadow); }
+.planner > span { color: var(--ink-soft); font-size: 11.5px; text-align: center; }
+.planner button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 62px; padding: 6px 1px; border-radius: 16px; background: var(--fill); }
+.planner button b { font-size: 14px; font-weight: 600; line-height: 1.2; }
+.planner .is-empty { background: none; }
+.planner .is-empty b { color: var(--past); }
+.planner .is-today { background: var(--live); }
+.planner .is-picked { outline: 2px solid var(--ink); outline-offset: -2px; }
+.marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px 2px; max-width: 42px; color: var(--ink-soft); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.marks svg { width: 12px; height: 12px; }
+.legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 8px 6px 0; color: var(--ink-soft); font-size: 13px; }
+.legend > span { display: flex; align-items: center; gap: 5px; }
+.legend svg { width: 15px; height: 15px; }
+.hint { margin-top: 14px; padding: 16px 20px; font-size: 14px; }
+
 /* ---------- iPad and laptop ---------- */
 .cols, .col { display: contents; } /* phone: no columns */
 .bar .wide-only { display: none; }
@@ -477,7 +512,7 @@ body:has(.sheet[open]) { overflow: hidden; }
   :root[data-tab=health] { --page: url(../img/wide-health.webp); }
   :root[data-tab=blog] { --page: url(../img/wide-blog.webp); }
   :root[data-tab=studies] { --page: url(../img/wide-studies.webp); }
-  :root:is([data-tab=later], [data-tab=settings], [data-tab=progress]) { --page: url(../img/wide-later.webp); }
+  :root:is([data-tab=later], [data-tab=settings], [data-tab=progress], [data-tab=schedule]) { --page: url(../img/wide-later.webp); }
   .focus { font-size: 62px; margin: 34px 0 30px; }
   .focus span:last-child { margin-left: 90px; }
   .focus span::before { filter: blur(7px); }
@@ -487,6 +522,13 @@ body:has(.sheet[open]) { overflow: hidden; }
   .cols > .col > :first-child, .cols > .col > .col:first-child > :first-child { margin-top: 0; }
   .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .photo-grid .photo { min-height: 270px; }
+  .agenda { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .wide-left { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .planner { gap: 6px; padding: 16px; }
+  .planner button { min-height: 78px; }
+  .marks svg { width: 15px; height: 15px; }
+  .marks { max-width: 54px; font-size: 13px; }
+  .on-flower { margin-top: 0; }
   .goal { padding: 12px 10px; }
   .goal-unit { white-space: normal; }
   /* titles that are now on the flower */
@@ -545,6 +587,14 @@ body:has(.sheet[open]) { overflow: hidden; }
 @media (min-width: 1320px) and (min-height: 500px) {
   main { max-width: 1400px; }
   .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* the 7 days stand next to each other */
+  .agenda { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .agenda > section { min-height: 300px; padding: 14px 12px; border-radius: 24px; }
+  .agenda h3 { flex-direction: column; gap: 0; font-size: 16px; }
+  .agenda li { flex-wrap: wrap; gap: 0 6px; padding: 7px 0; }
+  .agenda .when { width: 100%; font-size: 12.5px; }
+  .agenda .what b { font-size: 14px; }
+  .agenda .what small { display: none; }
   .three > .col:has(> .col) { display: contents; }
   .three > .col > .col { display: block; min-width: 0; }
   .three > .col > .col > :first-child { margin-top: 0; }

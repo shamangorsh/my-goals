@@ -37,7 +37,8 @@ function goals(today) {
         <span class="track"><i style="width:${Math.min(100, g.value / g.goal * 100)}%"></i></span>
       </div>`).join('')}
   </section>
-  <a class="chip more" href="#progress" data-key="progress">My month and big goals${icon('more')}</a>`;
+  <div class="more-links"><a class="chip more" href="#schedule" data-key="schedule">Schedule${icon('more')}</a>
+    <a class="chip more" href="#progress" data-key="progress">My month and goals${icon('more')}</a></div>`;
 }
 
 // A kind reminder: the most common way to lose data is to forget the backup

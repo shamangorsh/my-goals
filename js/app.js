@@ -8,6 +8,7 @@ import { studies } from './studies.js';
 import { later } from './later.js';
 import { settings, importBackup } from './settings.js';
 import { progress } from './progress.js';
+import { schedule } from './schedule.js';
 import { state } from './store.js';
 import { sync, onNewData } from './sync.js';
 import { startLanguage } from './i18n.js';
@@ -19,7 +20,7 @@ const TABS = [
   { id: 'studies', label: 'Studies', page: studies },
   { id: 'later', label: 'Later', page: later },
 ];
-const HIDDEN = [{ id: 'settings', page: settings }, { id: 'progress', page: progress }]; // opened from the Today page
+const HIDDEN = [{ id: 'settings', page: settings }, { id: 'progress', page: progress }, { id: 'schedule', page: schedule }]; // opened from the Today page
 
 const page = document.getElementById('page');
 const bar = document.getElementById('bar');
