@@ -1,7 +1,7 @@
 import { now, shortDate, weekOf, weekday, toMinutes } from './time.js';
 import { state, save, tidy, backupText, replaceAll, hasOldCopy, undoImport, newId, myList, addMyList } from './store.js';
 import { DAY_TYPES, ART, defaultHabits } from './defaults.js';
-import { habit, dayType } from './data.js';
+import { habit, dayType, isPlanned } from './data.js';
 import { icon, bigIcon } from './art.js';
 import { esc, headline, filters, addButton, openSheet, changed, plural } from './ui.js';
 import { ready, account, sync, logIn, signUp, choose, logOut, deleteOnline } from './sync.js';
@@ -138,7 +138,7 @@ export function calendarText(today) {
     'BEGIN:VTIMEZONE', 'TZID:Asia/Ho_Chi_Minh', 'BEGIN:STANDARD', 'DTSTART:19700101T000000',
     'TZOFFSETFROM:+0700', 'TZOFFSETTO:+0700', 'TZNAME:+07', 'END:STANDARD', 'END:VTIMEZONE'];
   for (const it of remindItems()) {
-    const days = week.filter(d => dayType(d) === it.type);
+    const days = week.filter(d => dayType(d) === it.type && isPlanned(it, d));
     if (!days.length) continue;
     const start = toMinutes(it.start);
     const end = it.end && toMinutes(it.end) > start ? toMinutes(it.end) : start + 15;
@@ -222,6 +222,7 @@ function dayPlan() {
       <span class="what"><b>${esc(it.title)}</b><small>${esc([it.note, it.remind && it.start ? 'reminder' : ''].filter(Boolean).join(' · '))}</small></span>${icon('more')}</button></li>`).join('')}</ul>`
       : '<p class="nothing">Nothing is planned for these days.</p>'}
     <p class="muted on-page">Gym days are the days of your Gym habit: ${dueText(habit('gym') ?? { due: [] })}.</p>
+    <p class="muted on-page">From Monday to Friday, an activity is hidden on the free days of its habit.</p>
   </section>`;
 }
 

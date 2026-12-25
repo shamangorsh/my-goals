@@ -51,8 +51,17 @@ export function dayType(day) {
   return habit('gym')?.due.includes(d) ? 'gym' : 'swim';
 }
 
+// One plan is used for several work days, so an activity is hidden on the free days of its habit.
+// Saturday and Sunday have their own plans, and extra gym on "other work days" was added on purpose: these stay.
+export function isPlanned(it, day) {
+  const h = habit(it.habit);
+  const type = dayType(day);
+  if (!h || h.off || !h.due.length || type === 'sat' || type === 'sun' || (h.id === 'gym' && type === 'swim')) return true;
+  return h.due.includes(weekday(day));
+}
+
 export function scheduleFor(day) {
-  const list = state.plan[dayType(day)].map(it => ({
+  const list = state.plan[dayType(day)].filter(it => isPlanned(it, day)).map(it => ({
     ...it,
     habit: habit(it.habit) && !habit(it.habit).off ? it.habit : '',
     time: it.start ? (it.end ? `${it.start} – ${it.end}` : it.start) : 'Any time',

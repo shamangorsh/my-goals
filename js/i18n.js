@@ -157,6 +157,7 @@ const RU = {
   'Change habit': 'Изменить привычку', 'New habit': 'Новая привычка', 'Habit added': 'Привычка добавлена',
   'On the days you choose, a missed habit ends the streak. On other days it is free.': 'В выбранные дни пропуск обрывает серию. В другие дни привычка свободная.',
   Name: 'Название', 'Small note': 'Короткая заметка', 'For example: by the sea': 'Например: у моря', Days: 'Дни', 'Show it on the Today page': 'Показывать на странице «Сегодня»',
+  'From Monday to Friday, an activity is hidden on the free days of its habit.': 'С понедельника по пятницу занятие скрыто в свободные дни его привычки.',
   'Gym days': 'Дни зала', 'Other work days': 'Другие рабочие дни', 'Nothing is planned for these days.': 'На эти дни ничего не запланировано.',
   'Change activity': 'Изменить дело', 'New activity': 'Новое дело', 'Activity added': 'Дело добавлено', 'Start (empty = any time)': 'Начало (пусто = в любое время)',
   'End (you can leave it empty)': 'Конец (можно оставить пустым)', 'Marks this habit as done': 'Отмечает эту привычку', 'No habit': 'Без привычки', 'Put it in my reminders file': 'Добавить в файл напоминаний',
